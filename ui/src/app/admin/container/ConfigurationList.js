@@ -58,7 +58,7 @@ export function ConfigurationList({ configurations, onDelete, loading }) {
                             </div>
                             <div className="p-3">
                                 <div className="d-flex justify-content-end w-100">
-                                    <Link to="./new" className="btn btn-sm btn-success">
+                                    <Link to="../new" className="btn btn-sm btn-success">
                                         <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
                                         <Translate value="action.create-new-configuration">Create new configuration</Translate>
                                     </Link>
@@ -82,7 +82,7 @@ export function ConfigurationList({ configurations, onDelete, loading }) {
                                             {(configurations?.length > 0) ? configurations.map((c, i) =>
                                                 <tr key={i}>
                                                     <td className="align-middle">
-                                                        <Link to={`../configurations/${c.resourceId}/edit`}>
+                                                        <Link to={`../${c.resourceId}/edit`}>
                                                             {c.name}
                                                         </Link>
                                                     </td>

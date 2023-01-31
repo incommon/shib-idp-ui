@@ -31,7 +31,7 @@ export function MetadataAttributeList ({entities, onDelete}) {
                         </div>
                         <div className="p-3">
                             <div className="d-flex justify-content-end w-100">
-                                <Link to="./new" className="btn btn-sm btn-success">
+                                <Link to="../new" className="btn btn-sm btn-success">
                                     <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
                                 <Translate value="action.add-new-attribute">Add new attribute</Translate>
                                 </Link>
@@ -63,7 +63,7 @@ export function MetadataAttributeList ({entities, onDelete}) {
                                                 <td>{attr.helpText}</td>
                                                 <td>{attr.defaultValue?.toString()}</td>
                                                 <td className="text-end">
-                                                    <Link to={`../attributes/${attr.resourceId}/edit`} className="btn btn-link text-primary">
+                                                    <Link to={`../${attr.resourceId}/edit`} className="btn btn-link text-primary">
                                                         <FontAwesomeIcon icon={faEdit} size="lg" />
                                                         <span className="sr-only">
                                                             <Translate value="action.edit">Edit</Translate>

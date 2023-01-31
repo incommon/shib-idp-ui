@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { faArrowDown, faArrowUp, faHistory, faPlus, faToggleOff, faToggleOn, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from 'react-bootstrap/Button';
 import { scroller } from 'react-scroll';
 
@@ -28,7 +28,7 @@ export function MetadataOptions ({reload}) {
     const definition = React.useContext(MetadataDefinitionContext);
     const schema = React.useContext(MetadataSchemaContext);
     const processed = useMetadataSchema(definition, schema);
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const { type, id } = useParams();
 
@@ -42,10 +42,10 @@ export function MetadataOptions ({reload}) {
         });
     };
 
-    const redirectOnDelete = () => history.push('/dashboard');
+    const redirectOnDelete = () => navigate('/dashboard');
 
     const edit = (section) => {
-        history.push(`/metadata/${type}/${id}/edit/${section}`);
+        navigate(`/metadata/${type}/${id}/edit/${section}`);
     }
 
     const canFilter = FilterableProviders.indexOf(definition.type) > -1;

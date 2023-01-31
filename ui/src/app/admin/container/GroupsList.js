@@ -28,7 +28,7 @@ export function GroupsList({ groups, onDelete }) {
                             </div>
                             <div className="p-3">
                                 <div className="d-flex justify-content-end w-100">
-                                    <Link to="./new" className="btn btn-sm btn-success">
+                                    <Link to="../new" className="btn btn-sm btn-success">
                                         <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
                                         <Translate value="action.add-new-group">Add new group</Translate>
                                     </Link>
@@ -56,7 +56,7 @@ export function GroupsList({ groups, onDelete }) {
                                                     <td>{group.description || ''}</td>
                                                     <td>{group.approversList?.length > 0 ? group.approversList[0].approverGroupIds.join(', ') : '-'}</td>
                                                     <td className="text-end">
-                                                        <Link to={`../groups/${group.resourceId}/edit`} className="btn btn-link text-primary"
+                                                        <Link to={`../${group.resourceId}/edit`} className="btn btn-link text-primary"
                                                             id={`group-edit-${i}`}>
                                                             <FontAwesomeIcon icon={faEdit} size="lg" />
                                                             <span className="sr-only">

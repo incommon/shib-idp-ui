@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Redirect, Route, Switch, useRouteMatch } from 'react-router-dom';
+import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { MetadataSchema } from '../hoc/MetadataSchema';
 import { MetadataWizard } from '../view/MetadataWizard';
@@ -12,11 +12,11 @@ import { useMetadataSourceProtocols } from '../hooks/api';
 
 export function NewSource() {
 
-    const { path, url } = useRouteMatch();
-
     const [showNav, setShowNav] = React.useState(true);
 
     const protocols = useMetadataSourceProtocols();
+
+    const btnClasses = 'btn btn-lg btn-block d-flex flex-column justify-content-center align-items-center';
 
     return (
         <div className="container-fluid p-3">
@@ -38,10 +38,11 @@ export function NewSource() {
                                     <div className="resolver-nav-option">
                                         <NavLink type="button"
                                             to="upload"
-                                            className="btn btn-lg btn-block btn-secondary d-flex flex-column justify-content-center align-items-center"
                                             aria-label="Upload local metadata file or use a metadata URL"
                                             role="button"
-                                            activeClassName='btn-success'>
+                                            className={({ isActive }) =>
+                                                isActive ? `${btnClasses} btn-primary` : `${btnClasses} btn-secondary`
+                                            }>
                                             <Translate value="label.upload-url">Upload/URL</Translate>
                                             <FontAwesomeIcon icon={faLink} size="2x" />
                                         </NavLink>
@@ -51,11 +52,12 @@ export function NewSource() {
                                     </div>
                                     <div className="resolver-nav-option">
                                         <NavLink type="button"
-                                            className="btn btn-lg btn-block btn-secondary d-flex flex-column justify-content-center align-items-center"
                                             aria-label="Create metadata source using the wizard"
                                             role="button"
                                             to="blank"
-                                            activeClassName='btn-info'>
+                                            className={({ isActive }) =>
+                                                isActive ? `${btnClasses} btn-info` : `${btnClasses} btn-secondary`
+                                            }>
                                             <Translate value="action.create">Create</Translate>
                                             <FontAwesomeIcon icon={faPlusSquare} size="2x" />
                                         </NavLink>
@@ -65,11 +67,12 @@ export function NewSource() {
                                     </div>
                                     <div className="resolver-nav-option">
                                         <NavLink type="button"
-                                            className="btn btn-lg btn-block btn-secondary d-flex flex-column justify-content-center align-items-center"
                                             aria-label="Copy a metadata source"
                                             role="button"
                                             to="copy"
-                                            activeClassName='btn-warning'>
+                                            className={({ isActive }) =>
+                                                isActive ? `${btnClasses} btn-warning` : `${btnClasses} btn-secondary`
+                                            }>
                                             <Translate value="action.copy">Copy</Translate>
                                             <FontAwesomeIcon icon={faCopy} size="2x"/>
                                         </NavLink>
@@ -79,8 +82,8 @@ export function NewSource() {
                             </div>
                         </div>
                     </>}
-                    <Switch>
-                        <Route path={`${path}/blank`} render={() =>
+                    <Routes>
+                        <Route path={`blank`} element={
                             <MetadataSourceProtocolSelector types={[...protocols]}>
                                 {(data, onRestart) =>
                                 <MetadataSchema type={data.protocol} wizard={true}>
@@ -97,18 +100,18 @@ export function NewSource() {
                             </MetadataSourceProtocolSelector>
                             
                         } />
-                        <Route path={`${path}/upload`} render={() =>
+                        <Route path={`upload`} element={
                             <MetadataUpload />
                         } />
-                        <Route path={`${path}/copy`} render={() =>
+                        <Route path={`copy`} element={
                             <MetadataSchema type={'SAML'} wizard={true}>
                                 <MetadataCopy onShowNav={ (s) => { setShowNav(s) } } />
                             </MetadataSchema>
                         } />
-                        <Route exact path={`${path}`} render={() =>
-                            <Redirect to={`${url}/blank`} />
+                        <Route exact path={``} element={
+                            <Navigate to={`blank`} />
                         } />
-                    </Switch>
+                    </Routes>
                 </div>
             </section>
         </div>

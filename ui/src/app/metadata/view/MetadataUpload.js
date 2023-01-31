@@ -1,7 +1,7 @@
 import React from 'react';
 import Form from 'react-bootstrap/Form';
 import { useForm } from "react-hook-form";
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Button from 'react-bootstrap/Button';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import { faAsterisk, faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
@@ -16,7 +16,7 @@ import { useDispatch } from 'react-redux';
 
 export function MetadataUpload() {
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const dispatch = useDispatch();
 
     const [saving, setSaving] = React.useState(false);
@@ -50,7 +50,7 @@ export function MetadataUpload() {
 
         if (response.ok) {
             setSaving(false);
-            history.push('/dashboard');
+            navigate('/dashboard');
         } else {
             let msg;
             if (f) {

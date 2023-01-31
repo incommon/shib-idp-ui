@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route, useRouteMatch } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 
 import { DynamicRegistrationDetail } from './view/DynamicRegistrationDetail';
 
@@ -8,21 +8,19 @@ import { DynamicRegistrationCreate } from './view/DynamicRegistrationCreate';
 
 export function DynamicRegistration () {
 
-    const { path } = useRouteMatch();
-
     return (
         <div className='container-fluid p-3'>
-            <Switch>
-                <Route exact path={`${path}/new`} render={() =>
+            <Routes>
+                <Route exact path={`new`} element={
                     <DynamicRegistrationCreate />
                 } />
-                <Route exact path={`${path}/:id`} render={() =>
+                <Route exact path={`:id`} element={
                     <DynamicRegistrationDetail />
                 } />
-                <Route path={`${path}/:id/edit`} render={() =>
+                <Route path={`:id/edit`} element={
                     <DynamicRegistrationEdit />
                 } />
-            </Switch>
+            </Routes>
         </div>
     )
 }

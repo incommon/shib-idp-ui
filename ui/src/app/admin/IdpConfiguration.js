@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route, useRouteMatch, Redirect } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigurationsProvider } from './hoc/ConfigurationsProvider';
 import { NewConfiguration } from './container/NewConfiguration';
 import { EditConfiguration } from './container/EditConfiguration';
@@ -7,19 +7,17 @@ import { ConfigurationList } from './container/ConfigurationList';
 
 export function IdpConfiguration() {
 
-    let { path, url } = useRouteMatch();
-
     return (
         <>
-            <Switch>
-                <Route path={`${path}/list`} render={() =>
+            <Routes>
+                <Route path={`list`} element={
                     <ConfigurationsProvider>
                         {(configurations, onDelete) =>
                             <ConfigurationList configurations={configurations} onDelete={onDelete} />
                         }
                     </ConfigurationsProvider>
                 } />
-                <Route path={`${path}/new`} render={() =>
+                <Route path={`new`} element={
                     <ConfigurationsProvider>
                         {(configurations) =>
                             <NewConfiguration configurations={configurations} />
@@ -27,17 +25,17 @@ export function IdpConfiguration() {
                     </ConfigurationsProvider>
                     
                 } />
-                <Route path={`${path}/:id/edit`} render={() =>
+                <Route path={`:id/edit`} element={
                     <ConfigurationsProvider>
                         {(configurations) =>
                             <EditConfiguration configurations={configurations} />
                         }
                     </ConfigurationsProvider>
                 } />
-                <Route path={`${path}`} exact render={() => 
-                    <Redirect to={`${url}/list`} />
+                <Route path={``} exact element={ 
+                    <Navigate to={`list`} />
                 } />
-            </Switch>
+            </Routes>
         </>
     );
 }

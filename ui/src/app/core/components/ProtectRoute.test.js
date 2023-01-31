@@ -11,7 +11,7 @@ jest.mock('../user/UserContext', () => ({
 }));
 
 const renderWithRouter = (ui, { route = '/' } = {}) => {
-    window.history.pushState({}, 'Test page', route)
+    window.navigateState({}, 'Test page', route)
 
     return render(ui, { wrapper: BrowserRouter })
 }

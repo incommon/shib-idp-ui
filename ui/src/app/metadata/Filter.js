@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route, useRouteMatch, Redirect } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { MetadataFilterList } from './editor/MetadataFilterList';
 import MetadataFilterSelector from './hoc/MetadataFilterSelector';
 import MetadataSchema from './hoc/MetadataSchema';
@@ -9,11 +9,9 @@ import { EditFilter } from './view/EditFilter';
 
 export function Filter() {
 
-    const { path, url } = useRouteMatch();
-
     return (
-        <Switch>
-            <Route path={`${path}/list`} render={() =>
+        <Routes>
+            <Route path={`list`} element={
                 <MetadataSelector type="provider">
                     {(entity) =>
                         <MetadataSchema type={entity['@type']}>
@@ -22,17 +20,17 @@ export function Filter() {
                     }
                 </MetadataSelector>
             } />
-            <Route path={`${path}/new/:section`} render={() =>
+            <Route path={`new/:section`} element={
                 <NewFilter />
             } />
-            <Route path={`${path}/:filterId/edit/:section`} render={() =>
+            <Route path={`:filterId/edit/:section`} element={
                 <MetadataFilterSelector>
                     <EditFilter />
                 </MetadataFilterSelector>
             } />
-            <Route exact path={`${path}/new`} render={() =>
-                <Redirect to={`${url}/new/common`} />
+            <Route exact path={`new`} element={
+                <Navigate to={`common`} />
             } />
-        </Switch>
+        </Routes>
     );
 }

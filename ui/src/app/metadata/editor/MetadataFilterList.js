@@ -1,7 +1,7 @@
 import React from 'react';
 import { faArrowLeft, faCogs, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useHistory, useParams } from 'react-router-dom';
+import { generatePath, matchPath, useNavigate, useParams } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
 import { MetadataDefinitionContext, MetadataSchemaContext } from '../hoc/MetadataSchema';
@@ -20,13 +20,13 @@ export function MetadataFilterList() {
 
     const translator = useTranslator();
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const definition = React.useContext(MetadataDefinitionContext);
     const schema = React.useContext(MetadataSchemaContext);
     const current = React.useContext(MetadataObjectContext);
 
     const onNavigate = (path) => {
-        history.push(`../edit/${path}`);
+        navigate(generatePath(`/metadata/provider/${id}/edit/${path}`));
     };
 
     return (
@@ -44,7 +44,7 @@ export function MetadataFilterList() {
                 </div>
                 <div className="section-body p-4 border border-top-0 border-info">
                     <div className="d-flex justify-content-between w-100">
-                        <Link className="btn btn-link" to="../configuration/options">
+                        <Link className="btn btn-link" to={generatePath(`/metadata/provider/${id}`)}>
                             <FontAwesomeIcon icon={faArrowLeft} />&nbsp;
                             Return to Provider
                         </Link>
@@ -55,7 +55,7 @@ export function MetadataFilterList() {
                                 current={section}
                                 base={`/metadata/${type}/${id}/edit`}
                                 format='dropdown'>
-                                <NavLink className="dropdown-item"
+                                <NavLink className="dropdown-item active"
                                     to="../filter/list"
                                     aria-label={translator('label.filter-list')}
                                     role="button">
@@ -64,7 +64,7 @@ export function MetadataFilterList() {
                             </MetadataEditorNav>
                         </div>
                         <div className="d-flex justify-content-end ms-auto">
-                            <Link to="./new" className="btn btn-success">
+                            <Link to="../new" className="btn btn-success">
                                 <FontAwesomeIcon icon={faPlus} />&nbsp;
                                 <Translate value="action.add-filter">Add Filter</Translate>
                             </Link>
@@ -79,7 +79,7 @@ export function MetadataFilterList() {
                                 current={section}
                                 base={`/metadata/${type}/${id}/edit`}
                                 format='tabs'>
-                                <NavLink className="nav-link"
+                                <NavLink className="nav-link active"
                                     to="../filter/list"
                                     aria-label={translator('label.filter-list')}
                                     role="button">

@@ -1,15 +1,13 @@
 import React from 'react';
 import {
-    BrowserRouter as Router,
-    Redirect,
-} from "react-router-dom";
-
-import {
-    Switch,
+    BrowserRouter,
+    Navigate,
+    Routes,
     Route,
-} from "react-router";
+} from "react-router-dom";
 import { QueryParamProvider } from 'use-query-params';
 import { Provider as HttpProvider } from 'use-http';
+import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
 import Button from 'react-bootstrap/Button';
 
 import './App.scss';
@@ -23,7 +21,6 @@ import { UserProvider } from './core/user/UserContext';
 import { Metadata } from './metadata/Metadata';
 import { Attribute } from './metadata/Attribute';
 import { NotificationList } from './notifications/component/NotificationList';
-import { UserConfirmation, ConfirmWindow } from './core/components/UserConfirmation';
 import { NewSource } from './metadata/new/NewSource';
 import { NewProvider } from './metadata/new/NewProvider';
 import { Filter } from './metadata/Filter';
@@ -35,6 +32,8 @@ import { BASE_PATH } from './App.constant';
 import { ProtectRoute } from './core/components/ProtectRoute';
 import { IdpConfiguration } from './admin/IdpConfiguration';
 import { DynamicRegistration } from './dynamic-registration/DynamicRegistration';
+
+// import { useBlocker } from './core/hooks/useBlocker';
 
 function App() {
 
@@ -68,64 +67,55 @@ function App() {
                             <Button variant="primary" onClick={() => window.location.reload()}>Log in</Button>
                         </SessionModal>
                         <Contention>
-                            <UserConfirmation>
-                                {(message, confirm, confirmCallback, setConfirm, getConfirmation) =>
-                                    <Router getUserConfirmation={getConfirmation} basename={BASE_PATH}>
-                                        <ConfirmWindow message={message} confirm={confirm} confirmCallback={confirmCallback} setConfirm={setConfirm} />
-                                        <QueryParamProvider ReactRouterRoute={Route}>
-                                        <Header />
-                                        <main className="pad-content">
-                                            <Switch>
-                                                <Route exact path="/">
-                                                    <Redirect to="/dashboard" />
-                                                </Route>
-                                                <Route path="/dashboard" component={Dashboard} />
-                                                <Route path="/metadata/source/new" component={NewSource} />
-                                                <Route path="/dynamic-registration" render={() =>
-                                                    <DynamicRegistration />
-                                                } />
-                                                <Route path="/metadata/provider/new" render={() =>
-                                                    <ProtectRoute redirectTo="/dashboard">
-                                                        <NewProvider />
-                                                    </ProtectRoute>
-                                                } />
-                                                <Route path="/metadata/attributes"  render={() =>
-                                                    <ProtectRoute redirectTo="/dashboard">
-                                                        <Attribute />
-                                                    </ProtectRoute>
-                                                } />
-                                                <Route path="/metadata/provider/:id/filter"  render={() =>
-                                                    <ProtectRoute redirectTo="/dashboard">
-                                                        <Filter />
-                                                    </ProtectRoute>
-                                                } />
-                                                <Route path="/metadata/:type/:id" component={Metadata} />
-                                                <Route path="/roles" render={() =>
-                                                    <ProtectRoute redirectTo="/dashboard">
-                                                        <Roles />
-                                                    </ProtectRoute>
-                                                } />
-                                                <Route path="/groups" render={() =>
-                                                    <ProtectRoute redirectTo="/dashboard">
-                                                        <Groups />
-                                                    </ProtectRoute>
-                                                } />
-                                                <Route path="/configurations" render={() =>
-                                                    <ProtectRoute redirectTo="/dashboard">
-                                                        <IdpConfiguration />
-                                                    </ProtectRoute>
-                                                } />
-                                                <Route path="*">
-                                                    <Redirect to="/dashboard" />
-                                                </Route>
-                                            </Switch>
-                                            <NotificationList />
-                                        </main>
-                                        <Footer />
-                                        </QueryParamProvider>
-                                    </Router>
-                                }
-                            </UserConfirmation>
+                            <BrowserRouter basename={BASE_PATH}>
+                                <QueryParamProvider adapter={ReactRouter6Adapter}>
+                                <Header />
+                                <main className="pad-content">
+                                    <Routes>
+                                        <Route exact path="/" element={<Navigate to="/dashboard" />} />
+                                        <Route path="dashboard/*" element={<Dashboard />} />
+                                        <Route path="metadata/source/new/*" element={<NewSource />} />
+                                        <Route path="dynamic-registration/*" element={
+                                            <DynamicRegistration />
+                                        } />
+                                        <Route path="metadata/provider/new/*" element={
+                                            <ProtectRoute redirectTo="/dashboard">
+                                                <NewProvider />
+                                            </ProtectRoute>
+                                        } />
+                                        <Route path="metadata/attributes/*"  element={
+                                            <ProtectRoute redirectTo="/dashboard">
+                                                <Attribute />
+                                            </ProtectRoute>
+                                        } />
+                                        <Route path="metadata/provider/:id/filter/*"  element={
+                                            <ProtectRoute redirectTo="/dashboard">
+                                                <Filter />
+                                            </ProtectRoute>
+                                        } />
+                                        <Route path="metadata/:type/:id/*" element={<Metadata />} />
+                                        <Route path="roles/*" element={
+                                            <ProtectRoute redirectTo="/dashboard">
+                                                <Roles />
+                                            </ProtectRoute>
+                                        } />
+                                        <Route path="groups/*" element={
+                                            <ProtectRoute redirectTo="/dashboard">
+                                                <Groups />
+                                            </ProtectRoute>
+                                        } />
+                                        <Route path="configurations/*" element={
+                                            <ProtectRoute redirectTo="/dashboard">
+                                                <IdpConfiguration />
+                                            </ProtectRoute>
+                                        } />
+                                        <Route path="*" element={ <Navigate to="/dashboard" />} />
+                                    </Routes>
+                                    <NotificationList />
+                                </main>
+                                <Footer />
+                                </QueryParamProvider>
+                            </BrowserRouter>
                         </Contention>
                     </I18nProvider>
                 </UserProvider>

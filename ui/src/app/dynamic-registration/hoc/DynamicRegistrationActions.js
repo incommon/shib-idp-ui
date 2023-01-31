@@ -1,5 +1,5 @@
 import React, { Fragment, useMemo } from 'react';
-import { useHistory } from 'react-router';
+import { useNavigate } from 'react-router';
 import { DeleteConfirmation } from '../../core/components/DeleteConfirmation';
 
 import {
@@ -11,7 +11,7 @@ import {
 
 export function DynamicRegistrationActions ({ children }) {
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const [remove, {isSuccess: isDeleteSuccess}] = useDeleteDynamicRegistrationMutation();
     const [approve] = useApproveDynamicRegistrationMutation();
@@ -28,9 +28,9 @@ export function DynamicRegistrationActions ({ children }) {
 
     React.useEffect(() => {
         if (isDeleteSuccess) {
-            history.push('/dashboard/dynamic-registration');
+            navigate('/dashboard/dynamic-registration');
         }
-    }, [isDeleteSuccess, history]);
+    }, [isDeleteSuccess, navigate]);
 
     return (
         <DeleteConfirmation title={`message.delete-dynamic-registration-title`} body={`message.delete-dynamic-registration-body`}>

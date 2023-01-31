@@ -2,7 +2,7 @@ import React from 'react';
 import { faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Button from 'react-bootstrap/Button';
-import { Prompt, useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { MetadataFilterEditor } from '../editor/MetadataFilterEditor';
 import { MetadataForm } from '../hoc/MetadataFormContext';
@@ -15,7 +15,7 @@ import { useDispatch } from 'react-redux';
 export function NewFilter() {
 
     const { id } = useParams();
-    const history = useHistory();
+    const navigate = useNavigate();
     const types = useMetadataFilterTypes();
     const dispatch = useDispatch();
 
@@ -41,7 +41,7 @@ export function NewFilter() {
     const gotoDetail = (state = null) => {
         setBlocking(false);
         setTimeout(() => {
-            history.push(`/metadata/provider/${id}`, state);
+            navigate(`/metadata/provider/${id}`);
         });
     };
 
@@ -49,19 +49,19 @@ export function NewFilter() {
         const resetBlock = blocking;
         setBlocking(false);
         setTimeout(() => {
-            history.push(path);
+            navigate(path);
             setBlocking(resetBlock);
         });
     };
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

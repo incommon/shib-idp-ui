@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route, useRouteMatch, Redirect } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { MetadataAttributes } from './hoc/MetadataAttributes';
 import { NewAttribute } from './new/NewAttribute';
 import { MetadataAttributeEdit } from './view/MetadataAttributeEdit';
@@ -10,35 +10,33 @@ import { MetadataAttributeBundleEdit } from './view/MetadataAttributeBundleEdit'
 
 export function Attribute() {
 
-    let { path, url } = useRouteMatch();
-
     return (
-        <Switch>
-            <Route path={`${path}/list`} render={() =>
+        <Routes>
+            <Route path={`list`} element={
                 <MetadataAttributes>
                     {(entities, onDelete) =>
                         <MetadataAttributeList entities={entities} onDelete={onDelete} />
                     }
                 </MetadataAttributes>
             } />
-            <Route path={`${path}/new`} render={() =>
+            <Route path={`new`} element={
                 <NewAttribute />
             } />
-            <Route path={`${path}/:id/edit`} render={() =>
+            <Route path={`:id/edit`} element={
                 <MetadataAttributeEdit />
             } />
-            <Route exact path={`${path}/bundles`} render={() =>
+            <Route exact path={`bundles`} element={
                 <MetadataAttributeBundles />
             } />
-            <Route exact path={`${path}/bundles/new`} render={() =>
+            <Route exact path={`bundles/new`} element={
                 <NewBundle />
             } />
-            <Route exact path={`${path}/bundles/:id/edit`} render={() =>
+            <Route exact path={`bundles/:id/edit`} element={
                 <MetadataAttributeBundleEdit />
             } />
-            <Route exact path={`${path}`} render={() =>
-                <Redirect to={`${url}/list`} />
+            <Route exact path={``} element={
+                <Navigate to={`list`} />
             } />
-        </Switch>
+        </Routes>
     );
 }
