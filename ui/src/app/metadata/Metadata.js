@@ -1,5 +1,5 @@
 import React from 'react';
-import { Switch, Route, useRouteMatch, Redirect } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { MetadataOptions } from './view/MetadataOptions';
 import { MetadataDetail } from './component/MetadataDetail';
 import { MetadataHistory } from './view/MetadataHistory';
@@ -15,52 +15,50 @@ import { MetadataConfirmRestore } from './view/MetadataConfirmRestore';
 
 export function Metadata () {
 
-    const { url, path } = useRouteMatch();
-
     return (
         <MetadataSelector>
             {(entity, reload) =>
                 <MetadataXmlLoader>
                     <MetadataSchema type={entity['@type'] ? entity['@type'] : entity['protocol']}>
-                        <Switch>
-                            <Route path={`${path}/configuration/options`} render={() =>
+                        <Routes>
+                            <Route path={`configuration/options`} element={
                                 <MetadataDetail>
                                     <MetadataOptions reload={reload}></MetadataOptions>
                                 </MetadataDetail>
                             } />
-                            <Route path={`${path}/configuration/xml`} render={() =>
+                            <Route path={`configuration/xml`} element={
                                 <MetadataDetail>
                                     <MetadataXml></MetadataXml>
                                 </MetadataDetail>
                             } />
-                            <Route path={`${path}/configuration/history`} render={() =>
+                            <Route path={`configuration/history`} element={
                                 <MetadataDetail>
                                     <MetadataHistory></MetadataHistory>
                                 </MetadataDetail>
                             } />
-                            <Route path={`${path}/configuration/compare`} render={() =>
+                            <Route path={`configuration/compare`} element={
                                 <MetadataDetail>
                                     <MetadataComparison></MetadataComparison>
                                 </MetadataDetail>
                             } />
-                            <Route path={`${path}/configuration/version/:versionId/options`} render={() =>
+                            <Route path={`configuration/version/:versionId/options`} element={
                                 <MetadataDetail>
                                     <MetadataVersion></MetadataVersion>
                                 </MetadataDetail>
                             } />
-                            <Route path={`${path}/edit/:section`} render={() =>
+                            <Route path={`edit/:section`} element={
                                 <MetadataEdit reload={reload} />
                             } />
-                            <Route path={`${path}/restore/:versionId/:section`} exact render={() =>
+                            <Route path={`restore/:versionId/:section`} exact element={
                                 <MetadataConfirmRestore />
                             } />
-                            <Route path={`${path}/restore/:versionId/:section/edit`} render={() =>
+                            <Route path={`restore/:versionId/:section/edit`} element={
                                 <MetadataRestore />
                             } />
-                            {<Route exact path={`${path}`} render={() =>
-                                <Redirect to={`${url}/configuration/options`} />
+                            {<Route exact path={``} element={
+                                <Navigate to={`configuration/options`} />
                             } />}
-                        </Switch>
+                        </Routes>
                     </MetadataSchema>
                 </MetadataXmlLoader>
             }

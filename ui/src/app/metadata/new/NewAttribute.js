@@ -3,7 +3,7 @@ import { faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Button from 'react-bootstrap/Button';
 
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { MetadataAttributeEditor } from '../editor/MetadataAttributeEditor';
 import { useMetadataAttribute } from '../hooks/api';
@@ -15,7 +15,7 @@ import { createNotificationAction, NotificationTypes } from '../../store/notific
 import { useDispatch } from 'react-redux';
 
 export function NewAttribute() {
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const dispatch = useDispatch();
 
@@ -45,17 +45,17 @@ export function NewAttribute() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        history.push(`/metadata/attributes`, state);
+        navigate(`/metadata/attributes`);
     };
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

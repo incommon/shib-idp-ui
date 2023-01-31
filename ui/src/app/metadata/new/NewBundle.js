@@ -3,7 +3,7 @@ import { faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Button from 'react-bootstrap/Button';
 
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 
 import { AttributeBundleDefinition } from '../domain/attribute/AttributeBundleDefinition';
@@ -13,7 +13,7 @@ import { AttributeBundleEditor } from '../editor/AttributeBundleEditor';
 import { AttributeBundleApi } from '../hoc/attribute/AttributeBundleApi';
 
 export function NewBundle() {
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const definition = AttributeBundleDefinition;
 
@@ -25,19 +25,19 @@ export function NewBundle() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        history.push(`/metadata/attributes/bundles`, state);
+        navigate(`/metadata/attributes/bundles`);
     };
 
     return (
         <AttributeBundleApi>
             {(load, find, create, update, remove, loading) =>
                 <div className="container-fluid p-3">
-                    <Prompt
+                    {/*<Prompt
                         when={blocking}
                         message={location =>
                             `message.unsaved-editor`
                         }
-                    />
+                    />*/}
                     <section className="section" tabIndex="0">
                         <div className="section-header bg-info p-2 text-white">
                             <div className="row justify-content-between">

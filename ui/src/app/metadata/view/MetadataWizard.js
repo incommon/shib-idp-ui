@@ -6,13 +6,13 @@ import { MetadataProviderWizard } from '../wizard/MetadataProviderWizard';
 import { Wizard } from '../wizard/Wizard';
 import { useMetadataEntity } from '../hooks/api';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
-import { Prompt, useHistory } from 'react-router-dom';
+import { Prompt, useNavigate } from 'react-router-dom';
 import { useTranslator } from '../../i18n/hooks';
 import { useDispatch } from 'react-redux';
 
 export function MetadataWizard ({type, data, onCallback, onContinue}) {
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const translator = useTranslator();
 
     const { post, loading, response } = useMetadataEntity(type === 'source' ? 'source' : 'provider');
@@ -23,7 +23,7 @@ export function MetadataWizard ({type, data, onCallback, onContinue}) {
 
     const gotoDetail = () => {
         setTimeout(() => {
-            history.push(`/dashboard/metadata/manager/${type === 'source' ? 'resolvers' : 'providers'}`);
+            navigate(`/dashboard/metadata/manager/${type === 'source' ? 'resolvers' : 'providers'}`);
         }, 1);
     };
 
@@ -50,12 +50,12 @@ export function MetadataWizard ({type, data, onCallback, onContinue}) {
 
     return (
         <MetadataForm initial={data}>
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <Wizard starting={type === 'source' ? 'org-info' : 'common'}>
                 {type === 'source' ?
                     <MetadataSourceWizard onSave={save} loading={loading} block={setBlocking} onShowNav={ onContinue } onRestart={onCallback} />

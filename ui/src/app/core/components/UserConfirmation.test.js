@@ -16,7 +16,7 @@ jest.mock('../utility/window', () => ({
 const mockIncludes = jest.fn();
 
 jest.mock('react-router-dom', () => ({
-    useHistory: () => ({
+    useNavigate: () => ({
         location: {
             pathname: {
                 includes: mockIncludes

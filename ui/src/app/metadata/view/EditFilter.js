@@ -3,7 +3,7 @@ import { faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Button from 'react-bootstrap/Button';
 
-import { Prompt, useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { MetadataFilterEditor } from '../editor/MetadataFilterEditor';
 import { MetadataForm } from '../hoc/MetadataFormContext';
@@ -20,7 +20,7 @@ export function EditFilter() {
 
     const { id, filterId } = useParams();
     const filter = useMetadataFilterObject();
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const { update, loading } = useMetadataUpdater(`${API_BASE_PATH}${getMetadataPath('provider')}/${id}/Filters/${filterId}`, filter);
 
@@ -30,7 +30,7 @@ export function EditFilter() {
         const resetBlock = blocking;
         setBlocking(false);
         setTimeout(() => {
-            history.push(path);
+            navigate(path);
             setBlocking(resetBlock);
         });
     };
@@ -52,17 +52,17 @@ export function EditFilter() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        history.push(`/metadata/provider/${id}`, state);
+        navigate(`/metadata/provider/${id}`);
     };
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info px-4 py-2 text-white">
                     <span className="lead"><Translate value="label.edit-filter">Edit filter</Translate></span>

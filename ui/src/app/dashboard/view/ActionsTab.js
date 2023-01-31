@@ -4,7 +4,7 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Badge from 'react-bootstrap/Badge';
 import Nav from 'react-bootstrap/Nav';
-import { Switch, Route, useRouteMatch, Redirect, NavLink } from 'react-router-dom';
+import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
 
 import { MetadataActions } from '../../admin/container/MetadataActions';
 import UserActions from '../../admin/container/UserActions';
@@ -24,8 +24,6 @@ import {
 import { useIsAdmin, useIsApprover } from '../../core/user/UserContext';
 
 export function ActionsTab() {
-
-    const { path, url } = useRouteMatch();
 
     const {data: users, isFetching: loadingUsers, isError: usersError} = useGetNewUsersQuery();
     const {data: disabledSources, isFetching: loadingSources, isError: enableSourcesError} = useGetDisabledSourcesQuery();
@@ -70,7 +68,7 @@ export function ActionsTab() {
                                     >
                                     {state.enableSources && 
                                     <Nav.Item>
-                                        <NavLink className="nav-link" to={`${path}/enable-sources`} id="enable-btn">
+                                        <NavLink className="nav-link" to={`enable-sources`} id="enable-btn">
                                             <Translate value="label.enable-metadata-sources">Enable Metadata Sources</Translate>
                                             { disabledSources?.length ? <Badge pill bg="danger" className="ms-1">{disabledSources?.length}</Badge> : '' }
                                         </NavLink>
@@ -78,7 +76,7 @@ export function ActionsTab() {
                                     }
                                     {isApprover && state.approveSources &&
                                     <Nav.Item>
-                                        <NavLink className="nav-link" to={`${path}/approve-sources`}  id="approve-btn">
+                                        <NavLink className="nav-link" to={`approve-sources`}  id="approve-btn">
                                             <Translate value="label.approve-metadata-sources">Approve Metadata Sources</Translate>
                                             { unApprovedSources?.length ? <Badge pill bg="danger" className="ms-1">{unApprovedSources?.length}</Badge> : '' }
                                         </NavLink>
@@ -86,7 +84,7 @@ export function ActionsTab() {
                                     }
                                     {state.enableRegistrations && 
                                     <Nav.Item>
-                                        <NavLink className="nav-link" to={`${path}/enable-registrations`} id="enable-dr-btn">
+                                        <NavLink className="nav-link" to={`enable-registrations`} id="enable-dr-btn">
                                             <Translate value="label.enable-dynamic-registrations">Enable Dynamic Registrations</Translate>
                                             { disabledRegistrations?.length ? <Badge pill bg="danger" className="ms-1">{disabledRegistrations?.length}</Badge> : '' }
                                         </NavLink>
@@ -94,7 +92,7 @@ export function ActionsTab() {
                                     }
                                     {isApprover && state.approveRegistrations &&
                                     <Nav.Item>
-                                        <NavLink className="nav-link" to={`${path}/approve-registrations`}  id="approve-dr-btn">
+                                        <NavLink className="nav-link" to={`approve-registrations`}  id="approve-dr-btn">
                                             <Translate value="label.approve-dynamic-registrations">Approve Dynamic Registrations</Translate>
                                             { unApprovedRegistrations?.length ? <Badge pill bg="danger" className="ms-1">{unApprovedRegistrations?.length}</Badge> : '' }
                                         </NavLink>
@@ -102,7 +100,7 @@ export function ActionsTab() {
                                     }
                                     {isAdmin && state.users &&
                                     <Nav.Item>
-                                        <NavLink className="nav-link" to={`${path}/useraccess`} id="user-access-btn">
+                                        <NavLink className="nav-link" to={`useraccess`} id="user-access-btn">
                                             <Translate value="label.user-access-request">User Access Request</Translate>
                                             { users?.length ? <Badge pill bg="danger" className="ms-1">{users?.length}</Badge> : '' }
                                         </NavLink>
@@ -111,11 +109,9 @@ export function ActionsTab() {
                                 </Nav>
                             </Col>
                             <Col className="border-start">
-                                <Switch>
-                                    <Route exact path={`${path}`}>
-                                        <Redirect to={`${url}/approve-sources`} />
-                                    </Route>
-                                    <Route path={`${path}/approve-sources`} render={() =>
+                                <Routes>
+                                    <Route exact path={``} element={<Navigate to={`approve-sources`} />} />
+                                    <Route path={`approve-sources`} element={
                                         <MetadataActions entities={unApprovedSources} type="source">
                                             {({approve, remove}) =>
                                                 <SourceList entities={unApprovedSources}
@@ -126,7 +122,7 @@ export function ActionsTab() {
                                             }
                                         </MetadataActions>
                                     } />
-                                    <Route path={`${path}/approve-registrations`} render={() =>
+                                    <Route path={`approve-registrations`} element={
                                         <DynamicRegistrationActions>
                                             {({approve}) =>
                                                 <DynamicRegistrationList
@@ -137,7 +133,7 @@ export function ActionsTab() {
                                             }
                                         </DynamicRegistrationActions>
                                     } />
-                                    <Route path={`${path}/enable-sources`}>
+                                    <Route path={`enable-sources`} element={
                                         <ProtectRoute redirectTo="/dashboard">
                                             <MetadataActions type="source">
                                                 {({enable, remove}) =>
@@ -149,8 +145,8 @@ export function ActionsTab() {
                                                 }
                                             </MetadataActions>
                                         </ProtectRoute>
-                                    </Route>
-                                    <Route path={`${path}/enable-registrations`}>
+                                    } />
+                                    <Route path={`enable-registrations`} element={
                                         <ProtectRoute redirectTo="/dashboard">
                                             <DynamicRegistrationActions>
                                                 {({enable}) =>
@@ -165,15 +161,15 @@ export function ActionsTab() {
                                                 }
                                             </DynamicRegistrationActions>
                                         </ProtectRoute>
-                                    </Route>
-                                    <Route path={`${path}/useraccess`} render={() =>
+                                    } />
+                                    <Route path={`useraccess`} element={
                                         <ProtectRoute redirectTo="/dashboard">
                                             <UserActions users={users}>
                                                 {loadingUsers && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }
                                             </UserActions>
                                         </ProtectRoute>
                                     } />
-                                </Switch>
+                                </Routes>
                             </Col>
                         </Row>
                     </Container>

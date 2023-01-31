@@ -2,14 +2,14 @@ import React from 'react';
 import { CopySource } from '../copy/CopySource';
 import { SaveCopy } from '../copy/SaveCopy';
 import { useMetadataEntity } from '../hooks/api';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useDispatch } from 'react-redux';
 
 export function MetadataCopy ({ onShowNav }) {
 
     const { post, response, loading } = useMetadataEntity('source');
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const dispatch = useDispatch();
 
@@ -35,7 +35,7 @@ export function MetadataCopy ({ onShowNav }) {
     async function save (data) {
         await post('', data);
         if (response.ok) {
-            history.push('/');
+            navigate('/');
         } else {
             const { errorCode, errorMessage, cause } = response.data;
             dispatch(createNotificationAction(

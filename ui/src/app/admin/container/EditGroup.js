@@ -1,7 +1,6 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { Prompt, useHistory } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { useGroups } from '../hooks';
 import { Schema } from '../../form/Schema';
@@ -21,7 +20,7 @@ export function EditGroup({ groups }) {
     const notifier = useDispatch();
     const translator = useTranslator();
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const { put, response, loading } = useGroups();
 
@@ -45,19 +44,19 @@ export function EditGroup({ groups }) {
         gotoDetail();
     };
 
-    const gotoDetail = (state = null) => {
+    const gotoDetail = () => {
         setBlocking(false);
-        history.push(`/groups`, state);
+        navigate(`/groups`);
     };
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

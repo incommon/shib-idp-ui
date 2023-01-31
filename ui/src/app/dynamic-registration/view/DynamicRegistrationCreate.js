@@ -1,5 +1,5 @@
 import React, {Fragment} from 'react';
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
 import { Schema } from '../../form/Schema';
@@ -11,16 +11,16 @@ import Spinner from '../../core/components/Spinner';
 
 export function DynamicRegistrationCreate () {
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const [create, {isSuccess, isLoading: loading}] = useCreateDynamicRegistrationMutation();
 
     const save = React.useCallback(async (registration) => await create({registration}), [create]);
     
-    const gotoDetail = React.useCallback((state = null) => {
+    const gotoDetail = React.useCallback(() => {
         setBlocking(false);
-        history.push(`/dashboard/dynamic-registration`, state);
-    }, [history]);
+        navigate(`/dashboard/dynamic-registration`);
+    }, [navigate]);
 
     React.useEffect(() => {
         if (isSuccess) {
@@ -32,12 +32,12 @@ export function DynamicRegistrationCreate () {
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

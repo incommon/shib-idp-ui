@@ -1,7 +1,7 @@
 import React from 'react';
 import { faCogs, faExclamationTriangle, faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useHistory, useParams, Prompt } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Button from 'react-bootstrap/Button';
 import Alert from 'react-bootstrap/Alert';
 
@@ -34,7 +34,7 @@ export function MetadataEditor ({ restore, current, reload }) {
     const notificationDispatch = useDispatch();
 
     const { data } = useMetadataEntities(type, {}, []);
-    const history = useHistory();
+    const navigate = useNavigate();
     const definition = React.useContext(MetadataDefinitionContext);
     const schema = React.useContext(MetadataSchemaContext);
     const base = React.useContext(MetadataObjectContext);
@@ -72,14 +72,14 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        setTimeout(() => history.push(`/metadata/${type}/${id}`, state) );
+        setTimeout(() => navigate(`/metadata/${type}/${id}`) );
     };
 
     const onNavigate = (path) => {
         const resetBlock = blocking;
         setBlocking(false);
         setTimeout(() => {
-            history.push(restore ? `../${path}/edit` : path);
+            navigate(restore ? `../edit` : `../edit/${path}`);
             setBlocking(resetBlock);
         });
     };
@@ -94,12 +94,12 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" aria-label={`Edit metadata ${type} - ${metadata.serviceProviderName || metadata.name}`} tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

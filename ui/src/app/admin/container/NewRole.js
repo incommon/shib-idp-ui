@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { useRoles } from '../hooks';
 import { Schema } from '../../form/Schema';
@@ -13,7 +13,7 @@ import { BASE_PATH } from '../../App.constant';
 import { useDispatch } from 'react-redux';
 
 export function NewRole() {
-    const history = useHistory();
+    const navigate = useNavigate();
     const notifier = useDispatch();
     const translator = useTranslator();
 
@@ -41,17 +41,17 @@ export function NewRole() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        history.push(`/roles`, state);
+        navigate(`/roles`);
     };
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
+            {/*<Prompt
                 when={blocking}
                 message={location =>
                     `message.unsaved-editor`
                 }
-            />
+            />*/}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

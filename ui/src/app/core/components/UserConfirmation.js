@@ -2,7 +2,7 @@ import React from 'react';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import Translate from '../../i18n/components/translate';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { reload } from '../utility/window';
 
 export function UserConfirmation({children}) {
@@ -21,14 +21,14 @@ export function UserConfirmation({children}) {
 
 export function ConfirmWindow ({message, confirm, setConfirm, confirmCallback}) {
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const allowTransition = () => {
         setConfirm(false);
         confirmCallback(true);
-        if (history.location.pathname.includes('provider/new')) {
+        /*if (history.location.pathname.includes('provider/new')) {
             reload();
-        }
+        }*/
     }
 
     const blockTransition = () => {
