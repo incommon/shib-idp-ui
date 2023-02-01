@@ -4,19 +4,14 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Badge from 'react-bootstrap/Badge';
 import Nav from 'react-bootstrap/Nav';
-import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 
-import { MetadataActions } from '../../admin/container/MetadataActions';
-import UserActions from '../../admin/container/UserActions';
-import Spinner from '../../core/components/Spinner';
 
 import Translate from '../../i18n/components/translate';
-import SourceList from '../../metadata/domain/source/component/SourceList';
-import { ProtectRoute } from '../../core/components/ProtectRoute';
-import { DynamicRegistrationList } from '../../dynamic-registration/component/DynamicRegistrationList';
+
 import { useGetNewUsersQuery } from '../../store/user/UserSlice';
 import { useGetDisabledSourcesQuery, useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceSlice';
-import { DynamicRegistrationActions } from '../../dynamic-registration/hoc/DynamicRegistrationActions';
+
 import {
     useGetDisabledRegistrationsQuery,
     useGetUnapprovedRegistrationsQuery
@@ -25,9 +20,9 @@ import { useIsAdmin, useIsApprover } from '../../core/user/UserContext';
 
 export function ActionsTab() {
 
-    const {data: users, isFetching: loadingUsers, isError: usersError} = useGetNewUsersQuery();
-    const {data: disabledSources, isFetching: loadingSources, isError: enableSourcesError} = useGetDisabledSourcesQuery();
-    const {data: unApprovedSources, isFetching: loadingApprovals, isError: approveSourcesError} = useGetUnapprovedSourcesQuery();
+    const {data: users, isError: usersError} = useGetNewUsersQuery();
+    const {data: disabledSources, isError: enableSourcesError} = useGetDisabledSourcesQuery();
+    const {data: unApprovedSources, isError: approveSourcesError} = useGetUnapprovedSourcesQuery();
     const {data: unApprovedRegistrations, isError: approveRegistrationsError } = useGetUnapprovedRegistrationsQuery();
     const {data: disabledRegistrations, isError: enableRegistrationsError } = useGetDisabledRegistrationsQuery();
 
@@ -109,67 +104,7 @@ export function ActionsTab() {
                                 </Nav>
                             </Col>
                             <Col className="border-start">
-                                <Routes>
-                                    <Route exact path={``} element={<Navigate to={`approve-sources`} />} />
-                                    <Route path={`approve-sources`} element={
-                                        <MetadataActions entities={unApprovedSources} type="source">
-                                            {({approve, remove}) =>
-                                                <SourceList entities={unApprovedSources}
-                                                    onDelete={(id) => remove(id)}
-                                                    onApprove={(s, e) => approve(s, e)}>
-                                                    {loadingApprovals && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }
-                                                </SourceList>
-                                            }
-                                        </MetadataActions>
-                                    } />
-                                    <Route path={`approve-registrations`} element={
-                                        <DynamicRegistrationActions>
-                                            {({approve}) =>
-                                                <DynamicRegistrationList
-                                                    entities={unApprovedRegistrations}
-                                                    onApprove={(id, approved) => approve({id, approved})}>
-                                                    {loadingSources && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }
-                                                </DynamicRegistrationList>
-                                            }
-                                        </DynamicRegistrationActions>
-                                    } />
-                                    <Route path={`enable-sources`} element={
-                                        <ProtectRoute redirectTo="/dashboard">
-                                            <MetadataActions type="source">
-                                                {({enable, remove}) =>
-                                                    <SourceList entities={disabledSources}
-                                                        onDelete={(id) => remove(id)}
-                                                        onEnable={(s, e) => enable(s, e)}>
-                                                        {loadingSources && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }
-                                                    </SourceList>
-                                                }
-                                            </MetadataActions>
-                                        </ProtectRoute>
-                                    } />
-                                    <Route path={`enable-registrations`} element={
-                                        <ProtectRoute redirectTo="/dashboard">
-                                            <DynamicRegistrationActions>
-                                                {({enable}) =>
-                                                    <DynamicRegistrationList
-                                                        entities={disabledRegistrations}
-                                                        onEnable={(id, enabled) => {
-                                                            console.log(id, enabled)
-                                                            enable({ id, enabled });
-                                                        }}>
-                                                        {loadingSources && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }
-                                                    </DynamicRegistrationList>
-                                                }
-                                            </DynamicRegistrationActions>
-                                        </ProtectRoute>
-                                    } />
-                                    <Route path={`useraccess`} element={
-                                        <ProtectRoute redirectTo="/dashboard">
-                                            <UserActions users={users}>
-                                                {loadingUsers && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }
-                                            </UserActions>
-                                        </ProtectRoute>
-                                    } />
-                                </Routes>
+                                <Outlet />
                             </Col>
                         </Row>
                     </Container>

@@ -13,6 +13,7 @@ import MetadataSchema from '../hoc/MetadataSchema';
 import { MetadataForm } from '../hoc/MetadataFormContext';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function MetadataAttributeEdit() {
     const { id } = useParams();
@@ -55,7 +56,7 @@ export function MetadataAttributeEdit() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        navigate(`/metadata/attributes`);
+        setTimeout(() => navigate(`/metadata/attributes`), 0);
     };
 
     const [attribute, setAttribute] = React.useState();
@@ -65,14 +66,11 @@ export function MetadataAttributeEdit() {
         loadAttribute();
     }, []);
 
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
     return (
         <div className="container-fluid p-3">
-            {/*<Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />*/}
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

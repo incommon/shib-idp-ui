@@ -21,6 +21,7 @@ import { checkChanges } from '../hooks/utility';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useUserGroup } from '../../core/user/UserContext';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function MetadataEditor ({ restore, current, reload }) {
 
@@ -72,7 +73,7 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        setTimeout(() => navigate(`/metadata/${type}/${id}`) );
+        setTimeout(() => navigate(`/metadata/${type}/${id}`), 0);
     };
 
     const onNavigate = (path) => {
@@ -92,14 +93,11 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     const canFilter = restore ? false : FilterableProviders.indexOf(definition.type) > -1;
 
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
     return (
         <div className="container-fluid p-3">
-            {/*<Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />*/}
+            {prompt}
             <section className="section" aria-label={`Edit metadata ${type} - ${metadata.serviceProviderName || metadata.name}`} tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

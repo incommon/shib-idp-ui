@@ -10,6 +10,7 @@ import { useTranslator } from '../../i18n/hooks';
 import { PropertiesProvider } from '../hoc/PropertiesProvider';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function EditConfiguration({ configurations }) {
     const navigate = useNavigate();
@@ -53,17 +54,14 @@ export function EditConfiguration({ configurations }) {
 
     const gotoList = () => {
         setBlocking(false);
-        navigate(`/configurations`);
+        setTimeout(() => navigate(`/configurations`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            {/*<Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />*/}
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

@@ -12,6 +12,7 @@ import MetadataSchema from '../hoc/MetadataSchema';
 import { MetadataForm } from '../hoc/MetadataFormContext';
 import { AttributeBundleSelector } from '../hoc/attribute/AttributeBundleSelector';
 import { AttributeBundleApi } from '../hoc/attribute/AttributeBundleApi';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function MetadataAttributeBundleEdit() {
     const { id } = useParams();
@@ -27,20 +28,17 @@ export function MetadataAttributeBundleEdit() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        navigate(`/metadata/attributes/bundles`);
+        setTimeout(() => navigate(`/metadata/attributes/bundles`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <AttributeBundleApi>
             {(load, find, create, update, remove, loading) =>
                 <AttributeBundleSelector id={ id } find={find}>
                     {(bundle) => <div className="container-fluid p-3">
-                    {/*<Prompt
-                        when={blocking}
-                        message={location =>
-                            `message.unsaved-editor`
-                        }
-                    />*/}
+                    {prompt}
                     <section className="section" tabIndex="0">
                         <div className="section-header bg-info p-2 text-white">
                             <div className="row justify-content-between">

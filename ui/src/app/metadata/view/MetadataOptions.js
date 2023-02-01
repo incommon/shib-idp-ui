@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { faArrowDown, faArrowUp, faHistory, faPlus, faToggleOff, faToggleOn, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { scroller } from 'react-scroll';
 
 import Translate from '../../i18n/components/translate';
 
-import { MetadataObjectContext } from '../hoc/MetadataSelector';
+import { MetadataLoaderContext, MetadataObjectContext } from '../hoc/MetadataSelector';
 import { MetadataHeader } from '../component/MetadataHeader';
 import { MetadataConfiguration } from '../component/MetadataConfiguration';
 import { MetadataDefinitionContext, MetadataSchemaContext } from '../hoc/MetadataSchema';
@@ -20,13 +20,15 @@ import { useMetadataSchema } from '../hooks/schema';
 import { FilterableProviders } from '../domain/provider';
 import { useCanEnable, useIsAdmin } from '../../core/user/UserContext';
 
-export function MetadataOptions ({reload}) {
+export function MetadataOptions () {
 
     const metadata = React.useContext(MetadataObjectContext);
     const definition = React.useContext(MetadataDefinitionContext);
     const schema = React.useContext(MetadataSchemaContext);
     const processed = useMetadataSchema(definition, schema);
     const navigate = useNavigate();
+
+    const {reload} = useContext(MetadataLoaderContext);
 
     const { type, id } = useParams();
 

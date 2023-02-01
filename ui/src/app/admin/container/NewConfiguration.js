@@ -11,6 +11,7 @@ import { useTranslator } from '../../i18n/hooks';
 import { BASE_PATH } from '../../App.constant';
 import { PropertiesProvider } from '../hoc/PropertiesProvider';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function NewConfiguration({ configurations }) {
     const navigate = useNavigate();
@@ -39,21 +40,18 @@ export function NewConfiguration({ configurations }) {
         gotoList();
     };
 
-    const gotoList = (state = null) => {
+    const [configuration] = React.useState({});
+
+    const gotoList = () => {
         setBlocking(false);
-        navigate(`/configurations`);
+        setTimeout(() => navigate(`/configurations`), 0);
     };
 
-    const [configuration] = React.useState({});
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            {/*<Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />*/}
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

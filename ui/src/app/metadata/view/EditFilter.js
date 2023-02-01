@@ -13,6 +13,7 @@ import { useMetadataFilterObject } from '../hoc/MetadataFilterSelector';
 import API_BASE_PATH from '../../App.constant';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function EditFilter() {
 
@@ -52,17 +53,14 @@ export function EditFilter() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        navigate(`/metadata/provider/${id}`);
+        setTimeout(() => navigate(`/metadata/provider/${id}`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            {/*<Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />*/}
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info px-4 py-2 text-white">
                     <span className="lead"><Translate value="label.edit-filter">Edit filter</Translate></span>
