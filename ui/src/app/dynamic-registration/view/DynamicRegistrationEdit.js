@@ -8,6 +8,7 @@ import { DynamicRegistrationForm } from '../component/DynamicRegistrationForm';
 import DynamicConfigurationDefinition from '../hoc/DynamicConfigurationDefinition';
 import { useSelectDynamicRegistrationQuery, useUpdateDynamicRegistrationMutation } from '../../store/dynamic-registration/DynamicRegistrationSlice';
 import Spinner from '../../core/components/Spinner';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function DynamicRegistrationEdit () {
 
@@ -23,7 +24,7 @@ export function DynamicRegistrationEdit () {
 
     const gotoDetail = useCallback(() => {
         setBlocking(false);
-        navigate(`/dynamic-registration/${id}`);
+        setTimeout(() => navigate(`/dynamic-registration/${id}`), 0);
     }, [id, navigate]);
 
     const [blocking, setBlocking] = React.useState(false);
@@ -34,16 +35,13 @@ export function DynamicRegistrationEdit () {
         }
     }, [isSuccess, gotoDetail]);
 
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
     return (
         <Fragment>
             {detail &&
                 <div className="container-fluid p-3">
-                    {/*<Prompt
-                        when={blocking}
-                        message={location =>
-                            `message.unsaved-editor`
-                        }
-                    />*/}
+                    {prompt}
                     <section className="section" tabIndex="0">
                         <div className="section-header bg-info p-2 text-white">
                             <div className="row justify-content-between">

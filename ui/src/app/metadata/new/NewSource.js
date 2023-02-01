@@ -1,20 +1,15 @@
-import React from 'react';
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import React, { createContext } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
-import { MetadataSchema } from '../hoc/MetadataSchema';
-import { MetadataWizard } from '../view/MetadataWizard';
-import { MetadataCopy } from '../view/MetadataCopy';
-import { MetadataUpload } from '../view/MetadataUpload';
+
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCopy, faLink, faPlusSquare } from '@fortawesome/free-solid-svg-icons';
-import { MetadataSourceProtocolSelector } from '../wizard/MetadataSourceProtocolSelector';
-import { useMetadataSourceProtocols } from '../hooks/api';
+
+export const ShowNavContext = createContext(true);
 
 export function NewSource() {
 
     const [showNav, setShowNav] = React.useState(true);
-
-    const protocols = useMetadataSourceProtocols();
 
     const btnClasses = 'btn btn-lg btn-block d-flex flex-column justify-content-center align-items-center';
 
@@ -82,36 +77,9 @@ export function NewSource() {
                             </div>
                         </div>
                     </>}
-                    <Routes>
-                        <Route path={`blank`} element={
-                            <MetadataSourceProtocolSelector types={[...protocols]}>
-                                {(data, onRestart) =>
-                                <MetadataSchema type={data.protocol} wizard={true}>
-                                    <MetadataWizard type="source"
-                                        onContinue={(s) => { setShowNav(s) }}
-                                        onCallback={onRestart}
-                                        data={{
-                                            protocol: data.protocol,
-                                            serviceProviderName: data.serviceProviderName,
-                                            entityId: data.entityId
-                                        }} />
-                                </MetadataSchema>
-                                }
-                            </MetadataSourceProtocolSelector>
-                            
-                        } />
-                        <Route path={`upload`} element={
-                            <MetadataUpload />
-                        } />
-                        <Route path={`copy`} element={
-                            <MetadataSchema type={'SAML'} wizard={true}>
-                                <MetadataCopy onShowNav={ (s) => { setShowNav(s) } } />
-                            </MetadataSchema>
-                        } />
-                        <Route exact path={``} element={
-                            <Navigate to={`blank`} />
-                        } />
-                    </Routes>
+                    <ShowNavContext.Provider value={ { showNav, setShowNav } }>
+                    <Outlet />
+                    </ShowNavContext.Provider>
                 </div>
             </section>
         </div>

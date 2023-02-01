@@ -5,11 +5,14 @@ import { useMetadataEntity } from '../hooks/api';
 import { useNavigate } from 'react-router-dom';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useDispatch } from 'react-redux';
+import { ShowNavContext } from '../new/NewSource';
 
-export function MetadataCopy ({ onShowNav }) {
+export function MetadataCopy () {
 
     const { post, response, loading } = useMetadataEntity('source');
     const navigate = useNavigate();
+
+    const { setShowNav } = React.useContext(ShowNavContext);
 
     const dispatch = useDispatch();
 
@@ -24,12 +27,12 @@ export function MetadataCopy ({ onShowNav }) {
     const next = (data) => {
         setCopy(data);
         setConfirm(true);
-        onShowNav(false);
+        setShowNav(false);
     };
 
     const back = (data) => {
         setConfirm(false);
-        onShowNav(true);
+        setShowNav(true);
     };
 
     async function save (data) {

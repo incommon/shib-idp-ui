@@ -1,7 +1,7 @@
 import React from 'react';
 import { faArrowLeft, faCogs, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { generatePath, matchPath, useNavigate, useParams } from 'react-router-dom';
+import { generatePath, useNavigate, useParams } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
 import { MetadataDefinitionContext, MetadataSchemaContext } from '../hoc/MetadataSchema';

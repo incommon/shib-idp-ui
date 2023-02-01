@@ -1,18 +1,12 @@
 import React from 'react';
 
 import Nav from 'react-bootstrap/Nav';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { NavLink } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
-import { ProtectRoute } from '../../core/components/ProtectRoute';
 
-import { SourcesTab } from './SourcesTab';
-import { ProvidersTab } from './ProvidersTab';
-import { AdminTab } from './AdminTab';
-import { ActionsTab } from './ActionsTab';
 import { useCurrentUserLoading, useIsAdmin, useIsApprover } from '../../core/user/UserContext';
-import { DynamicRegistrationsTab } from './DynamicRegistrationsTab';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 import Badge from 'react-bootstrap/Badge';
@@ -89,24 +83,7 @@ export function Dashboard () {
                     </Nav.Item>
                     }
                 </Nav>
-                <Routes>
-                    <Route exact path={``} element={<Navigate to={`metadata/manager/resolvers`} />} />
-                    <Route path={`metadata/manager/resolvers`} element={<SourcesTab />} />
-                    <Route path={`metadata/manager/providers`} element={<ProvidersTab />} />
-                    <Route path={`dynamic-registration`} element={<DynamicRegistrationsTab />} />
-                    <Route path={`admin/actions/*`} element={
-                        <ActionsTab
-                            sources={disabledSources.data}
-                            users={users}
-                            approvals={unApprovedSources} />
-                    } />
-                    <Route path={`admin/management`} element={
-                        <ProtectRoute redirectTo="/dashboard">
-                            <AdminTab />
-                        </ProtectRoute>
-                    } />
-                    <Route exact path={`*`} element={<Navigate to={`metadata/manager/resolvers`} />} />
-                </Routes>
+                <Outlet />
             </React.Fragment>
             }
         </div>
