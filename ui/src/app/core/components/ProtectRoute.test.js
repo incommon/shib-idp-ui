@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { BrowserRouter, MemoryRouter, Route } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { ProtectRoute } from './ProtectRoute';
 
 const mockIsAdmin = jest.fn();
@@ -10,10 +10,12 @@ jest.mock('../user/UserContext', () => ({
     useCurrentUser: () => ({role: 'ROLE_ADMIN'}),
 }));
 
-const renderWithRouter = (ui, { route = '/' } = {}) => {
-    window.navigateState({}, 'Test page', route)
-
-    return render(ui, { wrapper: BrowserRouter })
+const renderWithRouter = (ui) => {
+    return render(
+        <MemoryRouter initialEntries={['/dashboard']}>
+            {ui}
+        </MemoryRouter>
+    )
 }
 
 describe('AdminRoute user is admin', () => {
@@ -33,10 +35,9 @@ describe('AdminRoute user is NOT admin', () => {
     });
 
     it('should redirect the user to the dashboard if not admin', () => {
-        renderWithRouter(<React.Fragment>
-            <ProtectRoute redirectTo={'/dashboard'}><React.Fragment>hi there</React.Fragment></ProtectRoute>
-            <Route path="/dashboard" render={ () => 'dashboard' } />
-        </React.Fragment>, {route: '/foo'});
+        renderWithRouter(<Routes>
+            <Route path="/dashboard" element={ <ProtectRoute redirectTo={'/dashboard'}><React.Fragment>hi there</React.Fragment></ProtectRoute> } />
+        </Routes>, {route: '/foo'});
         expect(screen.getByText('dashboard')).toBeInTheDocument();
     });
 });
