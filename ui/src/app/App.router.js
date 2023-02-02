@@ -71,6 +71,10 @@ import { MetadataFilterList } from "./metadata/editor/MetadataFilterList";
 
 export const router = createBrowserRouter([
     {
+        path: `/index.html`,
+        element: <Navigate to="/" replace />
+    },
+    {
         path: `/`,
         element: <Root />,
         children: [
