@@ -50,7 +50,7 @@ export function NewFilter() {
         const resetBlock = blocking;
         setBlocking(false);
         setTimeout(() => {
-            navigate(path);
+            navigate(`../new/${path}`);
             setBlocking(resetBlock);
         }, 0);
     };
