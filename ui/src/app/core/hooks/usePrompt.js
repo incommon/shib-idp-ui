@@ -15,8 +15,6 @@ export function usePrompt(when, message, {
     let blocker = useBlocker(when);
     const [show, setShow] = React.useState(false);
 
-    console.log(blocker);
-
     React.useEffect(() => {
         if (blocker.state === "blocked" && !when) {
             blocker.reset();

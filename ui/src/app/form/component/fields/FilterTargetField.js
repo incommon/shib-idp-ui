@@ -8,7 +8,6 @@ import { useTranslator } from '../../../i18n/hooks';
 import { InfoIcon } from '../InfoIcon';
 import { AsyncTypeahead } from 'react-bootstrap-typeahead';
 import useFetch from 'use-http';
-import queryString from 'query-string';
 import API_BASE_PATH from '../../../App.constant';
 import isNil from 'lodash/isNil';
 import capitalize from 'lodash/capitalize';
@@ -19,6 +18,7 @@ import Editor from 'react-simple-code-editor';
 
 import { FilterTargetPreview } from '../../../metadata/hoc/FilterTargetPreview';
 import { remove } from 'lodash';
+import { createSearchParams } from 'react-router-dom';
 
 const ToggleButton = ({ isOpen, onClick, disabled }) => (
     <Button
@@ -78,10 +78,10 @@ const FilterTargetField = ({
     });
 
     async function searchIds (query) {
-        const { entityIds } = get(`?${queryString.stringify({
+        const { entityIds } = get(`?${createSearchParams({
             term: query,
             limit: 10
-        })}`)
+        }).toString()}`)
         if (response.ok) {
             setSearchIds(entityIds);
         }
