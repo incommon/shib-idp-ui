@@ -1,7 +1,6 @@
 import React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { createSearchParams, useNavigate, useParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import queryString from 'query-string';
 import Button from 'react-bootstrap/Button';
 import FormattedDate from '../../core/components/FormattedDate';
 
@@ -39,9 +38,9 @@ export function MetadataHistory () {
     };
     const compare = (versions) => {
         const s = sortVersionsByDate(versions);
-        const path = `/metadata/${type}/${id}/configuration/compare?${queryString.stringify({versions: s.map(s => s.id)}, {
+        const path = `/metadata/${type}/${id}/configuration/compare?${createSearchParams({versions: s.map(s => s.id)}, {
             skipNull: true,
-        })}`;
+        }).toString()}`;
         navigate(path);
     };
 
