@@ -70,6 +70,7 @@ export function NewGroup({ groups }) {
                                     errors={errors}
                                     schema={schema}
                                     loading={loading}
+                                    onTouched={() => setBlocking(true)}
                                     onSave={(data) => save(data)}
                                     onCancel={() => cancel()} />
                             </>}
