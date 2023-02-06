@@ -73,7 +73,7 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        setTimeout(() => navigate(`/metadata/${type}/${id}`), 0);
+        setTimeout(() => navigate(`/metadata/${type}/${id}`, { state }), 0);
     };
 
     const onNavigate = (path) => {
