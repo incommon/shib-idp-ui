@@ -60,7 +60,7 @@ export function ConfigurationList({ configurations, onDelete, loading }) {
                                 <div className="d-flex justify-content-end w-100">
                                     <Link to="../new" className="btn btn-sm btn-success">
                                         <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
-                                        <Translate value="action.create-new-configuration">Create new configuration</Translate>
+                                        <Translate value="action.create-new-configuration">Create Shibboleth configuration set</Translate>
                                     </Link>
                                 </div>
                                 <div className="table-responsive mt-3">
@@ -68,10 +68,10 @@ export function ConfigurationList({ configurations, onDelete, loading }) {
                                         <thead>
                                             <tr>
                                                 <th>
-                                                    <Translate value="label.configuration-name">Configuration Name (label)</Translate>
+                                                    <Translate value="label.configuration-name">Name</Translate>
                                                 </th>
                                                 <th className="text-center">
-                                                    <Translate value="label.download-config">Download</Translate>
+                                                    <Translate value="label.download-config">Downloads</Translate>
                                                 </th>
                                                 <th className="text-end">
                                                     <Translate value="label.actions">Actions</Translate>
@@ -117,7 +117,7 @@ export function ConfigurationList({ configurations, onDelete, loading }) {
                                                     </td>
                                                     <td className="text-end">
                                                         <ButtonGroup aria-label="Actions" className="ms-4" >
-                                                            <Link className="btn btn-primary" to={`../configurations/${c.resourceId}/edit`}>
+                                                            <Link className="btn btn-primary" to={`../${c.resourceId}/edit`}>
                                                                 <FontAwesomeIcon icon={faEdit} size="lg" />
                                                                 &nbsp; Edit
                                                             </Link>
