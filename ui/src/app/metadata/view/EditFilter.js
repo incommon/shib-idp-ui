@@ -31,7 +31,7 @@ export function EditFilter() {
         const resetBlock = blocking;
         setBlocking(false);
         setTimeout(() => {
-            navigate(`../${id}/edit/${path}`);
+            navigate(`../${filterId}/edit/${path}`);
             setBlocking(resetBlock);
         });
     };
