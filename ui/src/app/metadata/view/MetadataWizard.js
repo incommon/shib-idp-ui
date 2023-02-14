@@ -6,14 +6,17 @@ import { MetadataProviderWizard } from '../wizard/MetadataProviderWizard';
 import { Wizard } from '../wizard/Wizard';
 import { useMetadataEntity } from '../hooks/api';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslator } from '../../i18n/hooks';
 import { useDispatch } from 'react-redux';
+import { ShowNavContext } from '../new/NewSource';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
-export function MetadataWizard ({type, data, onCallback, onContinue}) {
+export function MetadataWizard ({type, data, onCallback}) {
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const translator = useTranslator();
+    const { setShowNav } = React.useContext(ShowNavContext);
 
     const { post, loading, response } = useMetadataEntity(type === 'source' ? 'source' : 'provider');
 
@@ -23,7 +26,7 @@ export function MetadataWizard ({type, data, onCallback, onContinue}) {
 
     const gotoDetail = () => {
         setTimeout(() => {
-            history.push(`/dashboard/metadata/manager/${type === 'source' ? 'resolvers' : 'providers'}`);
+            navigate(`/dashboard/metadata/manager/${type === 'source' ? 'resolvers' : 'providers'}`);
         }, 1);
     };
 
@@ -48,17 +51,14 @@ export function MetadataWizard ({type, data, onCallback, onContinue}) {
         }
     }
 
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
     return (
         <MetadataForm initial={data}>
-            <Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />
+            {prompt}
             <Wizard starting={type === 'source' ? 'org-info' : 'common'}>
                 {type === 'source' ?
-                    <MetadataSourceWizard onSave={save} loading={loading} block={setBlocking} onShowNav={ onContinue } onRestart={onCallback} />
+                    <MetadataSourceWizard onSave={save} loading={loading} block={setBlocking} onShowNav={ setShowNav } onRestart={onCallback} />
                     :
                     <MetadataProviderWizard onSave={save} loading={loading} block={setBlocking} onRestart={onCallback} />
                 }

@@ -1,18 +1,12 @@
 import React from 'react';
 
 import Nav from 'react-bootstrap/Nav';
-import { Switch, Route, Redirect, useRouteMatch } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { NavLink } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
-import { ProtectRoute } from '../../core/components/ProtectRoute';
 
-import { SourcesTab } from './SourcesTab';
-import { ProvidersTab } from './ProvidersTab';
-import { AdminTab } from './AdminTab';
-import { ActionsTab } from './ActionsTab';
 import { useCurrentUserLoading, useIsAdmin, useIsApprover } from '../../core/user/UserContext';
-import { DynamicRegistrationsTab } from './DynamicRegistrationsTab';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 import Badge from 'react-bootstrap/Badge';
@@ -21,8 +15,6 @@ import { useGetDisabledSourcesQuery, useGetUnapprovedSourcesQuery } from '../../
 import { useGetDisabledRegistrationsQuery, useGetUnapprovedRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
 
 export function Dashboard () {
-
-    const { path, url } = useRouteMatch();
 
     const isAdmin = useIsAdmin();
     const isApprover = useIsApprover();
@@ -57,26 +49,26 @@ export function Dashboard () {
             <React.Fragment>
                 <Nav variant="tabs">
                     <Nav.Item>
-                        <NavLink className="nav-link" to={`${path}/metadata/manager/resolvers`}>
+                        <NavLink className="nav-link" to={`metadata/manager/resolvers`}>
                             <Translate value="label.metadata-sources">Metadata Sources</Translate>
                         </NavLink>
                     </Nav.Item>
                     {isAdmin &&
                         <Nav.Item>
-                            <NavLink className="nav-link" to={`${path}/metadata/manager/providers`}>
+                            <NavLink className="nav-link" to={`metadata/manager/providers`}>
                                 <Translate value="label.metadata-providers">Metadata Providers</Translate>
                             </NavLink>
                         </Nav.Item>
                     }
                     <Nav.Item>
-                        <NavLink className="nav-link" to={`${path}/dynamic-registration`}>
+                        <NavLink className="nav-link" to={`dynamic-registration`}>
                             <Translate value="label.dynamic-registrations">Dynamic Registration</Translate>
                         </NavLink>
                     </Nav.Item>
                     {isAdmin &&
                     <>
                         <Nav.Item>
-                            <NavLink className="nav-link" to={`${path}/admin/management`}>
+                            <NavLink className="nav-link" to={`admin/management`}>
                                 <Translate value="label.admin">Admin</Translate>
                             </NavLink>
                         </Nav.Item>
@@ -84,37 +76,14 @@ export function Dashboard () {
                     }
                     {isApprover && 
                     <Nav.Item>
-                        <NavLink className="nav-link d-flex align-items-center" to={`${path}/admin/actions`}>
+                        <NavLink className="nav-link d-flex align-items-center" to={`admin/actions`}>
                             <Translate value="label.action-required">Action Required</Translate>
                             <Badge pill bg="danger" className="ms-1">{actions}</Badge>
                         </NavLink>
                     </Nav.Item>
                     }
                 </Nav>
-                <Switch>
-                    <Route exact path={`${path}`}>
-                        <Redirect to={`${url}/metadata/manager/resolvers`} />
-                    </Route>
-                    <Route path={`${path}/metadata/manager/resolvers`} component={SourcesTab} />
-                    <Route path={`${path}/metadata/manager/providers`} component={ProvidersTab} />
-                    <Route path={`${path}/dynamic-registration`} render={() =>
-                        <DynamicRegistrationsTab />
-                    } />
-                    <Route path={`${path}/admin/actions`} render={() =>
-                        <ActionsTab
-                            sources={disabledSources.data}
-                            users={users}
-                            approvals={unApprovedSources} />
-                    } />
-                    <Route path={`${path}/admin/management`} render={() =>
-                        <ProtectRoute redirectTo="/dashboard">
-                            <AdminTab />
-                        </ProtectRoute>
-                    } />
-                    <Route exact path={`${path}/*`}>
-                        <Redirect to={`${url}/metadata/manager/resolvers`} />
-                    </Route>
-                </Switch>
+                <Outlet />
             </React.Fragment>
             }
         </div>

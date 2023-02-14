@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { useConfiguration } from '../hooks';
 import { Schema } from '../../form/Schema';
@@ -11,9 +11,10 @@ import { useTranslator } from '../../i18n/hooks';
 import { BASE_PATH } from '../../App.constant';
 import { PropertiesProvider } from '../hoc/PropertiesProvider';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function NewConfiguration({ configurations }) {
-    const history = useHistory();
+    const navigate = useNavigate();
     const notifier = useDispatch();
     const translator = useTranslator();
 
@@ -39,21 +40,18 @@ export function NewConfiguration({ configurations }) {
         gotoList();
     };
 
-    const gotoList = (state = null) => {
+    const [configuration] = React.useState({});
+
+    const gotoList = () => {
         setBlocking(false);
-        history.push(`/configurations`, state);
+        setTimeout(() => navigate(`/configurations`), 0);
     };
 
-    const [configuration] = React.useState({});
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

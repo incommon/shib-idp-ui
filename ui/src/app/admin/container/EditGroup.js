@@ -1,7 +1,6 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { Prompt, useHistory } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { useGroups } from '../hooks';
 import { Schema } from '../../form/Schema';
@@ -12,20 +11,20 @@ import { GroupProvider } from '../hoc/GroupProvider';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useTranslator } from '../../i18n/hooks';
 import { BASE_PATH } from '../../App.constant';
-
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function EditGroup({ groups }) {
-
     const { id } = useParams();
 
     const notifier = useDispatch();
     const translator = useTranslator();
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const { put, response, loading } = useGroups();
 
     const [blocking, setBlocking] = React.useState(false);
+    
 
     async function save(metadata) {
         let toast;
@@ -45,19 +44,16 @@ export function EditGroup({ groups }) {
         gotoDetail();
     };
 
-    const gotoDetail = (state = null) => {
+    const gotoDetail = () => {
         setBlocking(false);
-        history.push(`/groups`, state);
+        setTimeout(() => navigate(`/groups`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">
@@ -81,6 +77,7 @@ export function EditGroup({ groups }) {
                                                 schema={schema}
                                                 loading={loading}
                                                 onSave={(data) => save(data)}
+                                                onTouched={() => setBlocking(true)}
                                                 onCancel={() => cancel()} />}
                                     </FormManager>
                                 }</>}

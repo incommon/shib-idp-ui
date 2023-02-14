@@ -28,7 +28,7 @@ export function RoleList({ roles, onDelete }) {
                             </div>
                             <div className="p-3">
                                 <div className="d-flex justify-content-end w-100">
-                                    <Link to="./new" className="btn btn-sm btn-success">
+                                    <Link to="../new" className="btn btn-sm btn-success">
                                         <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
                                         <Translate value="action.add-new-role">Add new role</Translate>
                                     </Link>
@@ -49,7 +49,7 @@ export function RoleList({ roles, onDelete }) {
                                                     <td className="align-middle">{role.name}</td>
                                                     <td className="text-end">
                                                         <React.Fragment>
-                                                            <Link disabled={role.name === 'ROLE_ADMIN'} to={`../roles/${role.resourceId}/edit`} className={`btn btn-link text-primary ${role.name === 'ROLE_ADMIN' ? 'disabled' : ''}`}>
+                                                            <Link disabled={role.name === 'ROLE_ADMIN'} to={`../${role.resourceId}/edit`} className={`btn btn-link text-primary ${role.name === 'ROLE_ADMIN' ? 'disabled' : ''}`}>
                                                                 <FontAwesomeIcon icon={faEdit} size="lg" />
                                                                 <span className="sr-only">
                                                                     <Translate value="action.edit">Edit</Translate>

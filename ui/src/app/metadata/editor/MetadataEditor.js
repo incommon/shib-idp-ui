@@ -1,7 +1,7 @@
 import React from 'react';
 import { faCogs, faExclamationTriangle, faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useHistory, useParams, Prompt } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Button from 'react-bootstrap/Button';
 import Alert from 'react-bootstrap/Alert';
 
@@ -21,6 +21,7 @@ import { checkChanges } from '../hooks/utility';
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
 import { useUserGroup } from '../../core/user/UserContext';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function MetadataEditor ({ restore, current, reload }) {
 
@@ -34,7 +35,7 @@ export function MetadataEditor ({ restore, current, reload }) {
     const notificationDispatch = useDispatch();
 
     const { data } = useMetadataEntities(type, {}, []);
-    const history = useHistory();
+    const navigate = useNavigate();
     const definition = React.useContext(MetadataDefinitionContext);
     const schema = React.useContext(MetadataSchemaContext);
     const base = React.useContext(MetadataObjectContext);
@@ -72,14 +73,14 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        setTimeout(() => history.push(`/metadata/${type}/${id}`, state) );
+        setTimeout(() => navigate(`/metadata/${type}/${id}`, { state }), 0);
     };
 
     const onNavigate = (path) => {
         const resetBlock = blocking;
         setBlocking(false);
         setTimeout(() => {
-            history.push(restore ? `../${path}/edit` : path);
+            navigate(restore ? `../edit` : `../edit/${path}`);
             setBlocking(resetBlock);
         });
     };
@@ -92,14 +93,11 @@ export function MetadataEditor ({ restore, current, reload }) {
 
     const canFilter = restore ? false : FilterableProviders.indexOf(definition.type) > -1;
 
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
     return (
         <div className="container-fluid p-3">
-            <Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />
+            {prompt}
             <section className="section" aria-label={`Edit metadata ${type} - ${metadata.serviceProviderName || metadata.name}`} tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">

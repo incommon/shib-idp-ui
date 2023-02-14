@@ -29,7 +29,7 @@ export function MetadataAttributeBundles() {
                                 </div>
                                     <div className="p-3">
                                         <div className="d-flex justify-content-end w-100">
-                                            <Link to="./bundles/new" className="btn btn-sm btn-success">
+                                            <Link to="./new" className="btn btn-sm btn-success">
                                                 <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
                                                 <Translate value="action.add-new-bundle">Add new bundle</Translate>
                                             </Link>
@@ -51,7 +51,7 @@ export function MetadataAttributeBundles() {
                                                             <td>{ bundle.name }</td>
                                                             <td><TruncateText text={ bundle?.attributes?.join(', ') } /></td>
                                                             <td className="text-end">
-                                                                <Link to={`../attributes/bundles/${bundle.resourceId}/edit`} className="btn btn-link text-primary">
+                                                                <Link to={`../bundles/${bundle.resourceId}/edit`} className="btn btn-link text-primary">
                                                                     <FontAwesomeIcon icon={faEdit} size="lg" />
                                                                     <span className="sr-only">
                                                                         <Translate value="action.edit">Edit</Translate>

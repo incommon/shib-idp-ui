@@ -3,7 +3,7 @@ import { faSave, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Button from 'react-bootstrap/Button';
 
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 
 import { AttributeBundleDefinition } from '../domain/attribute/AttributeBundleDefinition';
@@ -11,9 +11,10 @@ import MetadataSchema from '../hoc/MetadataSchema';
 import { MetadataForm } from '../hoc/MetadataFormContext';
 import { AttributeBundleEditor } from '../editor/AttributeBundleEditor';
 import { AttributeBundleApi } from '../hoc/attribute/AttributeBundleApi';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function NewBundle() {
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const definition = AttributeBundleDefinition;
 
@@ -25,19 +26,16 @@ export function NewBundle() {
 
     const gotoDetail = (state = null) => {
         setBlocking(false);
-        history.push(`/metadata/attributes/bundles`, state);
+        setTimeout(() => navigate(`/metadata/attributes/bundles`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <AttributeBundleApi>
             {(load, find, create, update, remove, loading) =>
                 <div className="container-fluid p-3">
-                    <Prompt
-                        when={blocking}
-                        message={location =>
-                            `message.unsaved-editor`
-                        }
-                    />
+                    {prompt}
                     <section className="section" tabIndex="0">
                         <div className="section-header bg-info p-2 text-white">
                             <div className="row justify-content-between">

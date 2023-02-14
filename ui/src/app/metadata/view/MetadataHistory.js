@@ -1,7 +1,6 @@
 import React from 'react';
-import { useHistory, useParams } from 'react-router-dom';
+import { createSearchParams, useNavigate, useParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import queryString from 'query-string';
 import Button from 'react-bootstrap/Button';
 import FormattedDate from '../../core/components/FormattedDate';
 
@@ -22,7 +21,7 @@ const sortVersionsByDate = (versions) => {
 export function MetadataHistory () {
     const { type, id } = useParams();
 
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const { data, loading } = useMetadataHistory(type, id, {
         cachePolicy: 'no-cache'
@@ -39,10 +38,10 @@ export function MetadataHistory () {
     };
     const compare = (versions) => {
         const s = sortVersionsByDate(versions);
-        const path = `/metadata/${type}/${id}/configuration/compare?${queryString.stringify({versions: s.map(s => s.id)}, {
+        const path = `/metadata/${type}/${id}/configuration/compare?${createSearchParams({versions: s.map(s => s.id)}, {
             skipNull: true,
-        })}`;
-        history.push(path);
+        }).toString()}`;
+        navigate(path);
     };
 
     const [selected, setSelected] = React.useState([]);

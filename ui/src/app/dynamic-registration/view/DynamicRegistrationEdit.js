@@ -1,5 +1,5 @@
 import React, { Fragment, useCallback } from 'react';
-import { Prompt, useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
 import { Schema } from '../../form/Schema';
@@ -8,11 +8,12 @@ import { DynamicRegistrationForm } from '../component/DynamicRegistrationForm';
 import DynamicConfigurationDefinition from '../hoc/DynamicConfigurationDefinition';
 import { useSelectDynamicRegistrationQuery, useUpdateDynamicRegistrationMutation } from '../../store/dynamic-registration/DynamicRegistrationSlice';
 import Spinner from '../../core/components/Spinner';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function DynamicRegistrationEdit () {
 
     const { id } = useParams();
-    const history = useHistory();
+    const navigate = useNavigate();
     const [update, {isSuccess}] = useUpdateDynamicRegistrationMutation();
 
     const {data: detail, isFetching: loading} = useSelectDynamicRegistrationQuery({id});
@@ -21,10 +22,10 @@ export function DynamicRegistrationEdit () {
         gotoDetail();
     };
 
-    const gotoDetail = useCallback((state = null) => {
+    const gotoDetail = useCallback(() => {
         setBlocking(false);
-        history.push(`/dynamic-registration/${id}`, state);
-    }, [id, history]);
+        setTimeout(() => navigate(`/dynamic-registration/${id}`), 0);
+    }, [id, navigate]);
 
     const [blocking, setBlocking] = React.useState(false);
 
@@ -34,16 +35,13 @@ export function DynamicRegistrationEdit () {
         }
     }, [isSuccess, gotoDetail]);
 
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
     return (
         <Fragment>
             {detail &&
                 <div className="container-fluid p-3">
-                    <Prompt
-                        when={blocking}
-                        message={location =>
-                            `message.unsaved-editor`
-                        }
-                    />
+                    {prompt}
                     <section className="section" tabIndex="0">
                         <div className="section-header bg-info p-2 text-white">
                             <div className="row justify-content-between">

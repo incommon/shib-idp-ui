@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { Prompt, useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { useConfiguration } from '../hooks';
 import { ConfigurationForm } from '../component/ConfigurationForm';
@@ -10,9 +10,10 @@ import { useTranslator } from '../../i18n/hooks';
 import { PropertiesProvider } from '../hoc/PropertiesProvider';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function EditConfiguration({ configurations }) {
-    const history = useHistory();
+    const navigate = useNavigate();
     const notifier = useDispatch();
     const translator = useTranslator();
     const { id } = useParams();
@@ -27,7 +28,7 @@ export function EditConfiguration({ configurations }) {
         let toast;
         const resp = await put(`${config.resourceId}`, config);
         if (response.ok) {
-            gotoList({ refresh: true });
+            gotoList();
             toast = createNotificationAction(`Updated configuration successfully.`, NotificationTypes.SUCCESS);
         } else {
             toast = createNotificationAction(`${resp.errorCode} - ${translator(resp.errorMessage)}`, NotificationTypes.ERROR);
@@ -51,19 +52,16 @@ export function EditConfiguration({ configurations }) {
         gotoList();
     };
 
-    const gotoList = (state = null) => {
+    const gotoList = () => {
         setBlocking(false);
-        history.push(`/configurations`, state);
+        setTimeout(() => navigate(`/configurations`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">
