@@ -22,13 +22,14 @@ export function AdminTab () {
                 </div>
                 <div className="p-3">
                     <UserManagement users={users}>
-                        {(u, roles, onChangeUserRole, onChangeUserGroup, onDeleteUser, loading) =>
+                        {(u, roles, onChangeUserRole, onChangeUserGroup, onDeleteUser, loading, updating) =>
                             <UserMaintenance users={ u }
                                 roles={roles}
                                 loading={loading}
                                 onChangeUserRole={onChangeUserRole}
                                 onDeleteUser={onDeleteUser}
-                                onChangeUserGroup={onChangeUserGroup} />}
+                                onChangeUserGroup={onChangeUserGroup}
+                                updating={updating} />}
                         
                     </UserManagement>
                     {loading && <div className="d-flex justify-content-center text-primary"><Spinner size="4x" /></div> }

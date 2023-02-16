@@ -9,10 +9,13 @@ import Button from 'react-bootstrap/Button';
 import Translate from '../../i18n/components/translate';
 import API_BASE_PATH from '../../App.constant';
 import { useRemoveUserMutation, useSetUserGroupRequestMutation, useSetUserRoleRequestMutation } from '../../store/user/UserSlice';
+import { cloneDeep } from 'lodash';
 
-export default function UserManagement({ users, children, reload}) {
+export default function UserManagement({ users = [], children, reload}) {
 
     const [roles, setRoles] = React.useState([]);
+    const [updating, setUpdating] = React.useState([]);
+    const [cloned, setCloned] = React.useState(cloneDeep(users));
 
     const { get, response, loading } = useFetch(`${API_BASE_PATH}`, {});
 
@@ -27,6 +30,12 @@ export default function UserManagement({ users, children, reload}) {
     const [setUserRoleRequest] = useSetUserRoleRequestMutation();
     const [deleteUserRequest] = useRemoveUserMutation();
 
+    const onChangeUserRole = React.useCallback(async ({ user, role }) => {
+        setUpdating([...updating, user.username]);
+        Object.assign(user, {role});
+        setUserRoleRequest({ user, role }).unwrap().then(() => setUpdating(updating.filter(u => u !== user.username)));
+    }, [updating, setUserRoleRequest]);
+
 
     /*eslint-disable react-hooks/exhaustive-deps*/
     React.useEffect(() => {
@@ -40,9 +49,13 @@ export default function UserManagement({ users, children, reload}) {
         setDeleting(null);
     };
 
+    React.useEffect(() => {
+        setCloned(cloneDeep(users));
+    }, [users]);
+
     return (
         <div className="user-management">
-            {children(users, roles, setUserRoleRequest, setUserGroupRequest, (id) => setDeleting(id), loading)}
+            {children(cloned, roles, onChangeUserRole, setUserGroupRequest, (id) => setDeleting(id), loading, updating)}
             <Modal show={!!deleting} onHide={() => setDeleting(null)}>
                 <Modal.Header><Translate value="message.delete-user-title">Delete User?</Translate></Modal.Header>
                 <Modal.Body className="d-flex align-content-center">
