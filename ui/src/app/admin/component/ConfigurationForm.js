@@ -18,7 +18,7 @@ export function ConfigurationForm({ configurations, configuration = {}, loading,
 
     const [names, setNames] = React.useState([]);
     
-    const { control, register, getValues, watch, formState: { errors, isValid }, handleSubmit } = useForm({
+    const { control, register, getValues, watch, formState, handleSubmit } = useForm({
         defaultValues: {
             ...configuration
         },
@@ -33,6 +33,8 @@ export function ConfigurationForm({ configurations, configuration = {}, loading,
             minLength: 1
         }
     });
+
+    const { errors, isValid } = formState;
 
     const properties = useProperties();
 
@@ -113,8 +115,10 @@ export function ConfigurationForm({ configurations, configuration = {}, loading,
                                 placeholder={translator('label.configuration-name-placeholder')}
                                 {...register(`name`, {
                                     required: true,
+                                    maxLength: 255,
                                     value: configuration.value || null,
                                     validate: {
+
                                         unique: v => v.trim() === configuration.name || !includes(names, v)
                                     }
                                 })} />
@@ -160,8 +164,10 @@ export function ConfigurationForm({ configurations, configuration = {}, loading,
                                                         <Form.Control
                                                             type={p.displayType === 'number' ? 'number' : 'text'}
                                                             placeholder="value"
+                                                            isInvalid={ errors?.properties && errors.properties[idx] }
                                                             {...register(`properties.${idx}.propertyValue`, {
                                                                 setValueAs: v => (p.displayType === 'number' ? parseInt(v) : v),
+                                                                maxLength: 255,
                                                             })} />
                                                     </FloatingLabel>
                                                 :
