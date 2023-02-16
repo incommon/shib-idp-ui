@@ -20,7 +20,8 @@
         "validationRegex": {
             "title": "label.url-validation-regex",
             "description": "tooltip.url-validation-regex",
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
         },
         "approversList": {
             "title": "label.approvers-list",
