@@ -4,7 +4,7 @@ import UserMaintenance from '../../admin/component/UserMaintenance';
 
 import Translate from '../../i18n/components/translate';
 import Spinner from '../../core/components/Spinner';
-import { useGetUsersQuery } from '../../store/user/UserSlice';
+import { useGetUsersQuery } from '../../store/user/UserApi';
 
 export function AdminTab () {
 

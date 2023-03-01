@@ -45,7 +45,6 @@ import { Fragment } from "react";
 import { NewGroup } from "./admin/container/NewGroup";
 import { EditGroup } from "./admin/container/EditGroup";
 
-import { ConfigurationsProvider } from './admin/hoc/ConfigurationsProvider';
 import { ConfigurationList } from './admin/container/ConfigurationList';
 import { NewConfiguration } from './admin/container/NewConfiguration';
 import { EditConfiguration } from './admin/container/EditConfiguration';
@@ -308,27 +307,15 @@ export const router = createBrowserRouter([
                         children: [
                             {
                                 path: `list`,
-                                element: <ConfigurationsProvider>
-                                {(configurations, onDelete) =>
-                                    <ConfigurationList configurations={configurations} onDelete={onDelete} />
-                                }
-                            </ConfigurationsProvider>,
+                                element: <ConfigurationList />,
                             },
                             {
                                 path: `new`,
-                                element:<ConfigurationsProvider>
-                                {(configurations) =>
-                                    <NewConfiguration configurations={configurations} />
-                                }
-                            </ConfigurationsProvider>,
+                                element: <NewConfiguration />,
                             },
                             {
                                 path: `:id/edit`,
-                                element: <ConfigurationsProvider>
-                                {(configurations) =>
-                                    <EditConfiguration configurations={configurations} />
-                                }
-                            </ConfigurationsProvider>,
+                                element: <EditConfiguration />,
                             },
                             {
                                 index: true,

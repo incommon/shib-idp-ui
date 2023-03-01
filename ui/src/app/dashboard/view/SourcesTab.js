@@ -6,7 +6,7 @@ import SourceList from '../../metadata/domain/source/component/SourceList';
 import { Search } from '../component/Search';
 import { Spinner } from '../../core/components/Spinner';
 
-import { useChangeSourceGroupMutation, useGetSourcesQuery } from '../../store/metadata/SourceSlice';
+import { useChangeSourceGroupMutation, useGetSourcesQuery } from '../../store/metadata/SourceApi';
 import { Link } from 'react-router-dom';
 import { faCube } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';

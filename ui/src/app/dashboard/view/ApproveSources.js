@@ -2,7 +2,7 @@ import React from 'react';
 import { MetadataActions } from '../../admin/container/MetadataActions';
 import Spinner from '../../core/components/Spinner';
 import SourceList from '../../metadata/domain/source/component/SourceList';
-import { useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceSlice';
+import { useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceApi';
 
 export function ApproveSources () {
 

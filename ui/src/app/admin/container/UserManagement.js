@@ -8,7 +8,7 @@ import Button from 'react-bootstrap/Button';
 
 import Translate from '../../i18n/components/translate';
 import API_BASE_PATH from '../../App.constant';
-import { useRemoveUserMutation, useSetUserGroupRequestMutation, useSetUserRoleRequestMutation } from '../../store/user/UserSlice';
+import { useRemoveUserMutation, useSetUserGroupRequestMutation, useSetUserRoleRequestMutation } from '../../store/user/UserApi';
 import { cloneDeep } from 'lodash';
 
 export default function UserManagement({ users = [], children, reload}) {

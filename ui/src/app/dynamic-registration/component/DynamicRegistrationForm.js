@@ -9,7 +9,7 @@ import { FormContext, setFormDataAction, setFormErrorAction } from '../../form/F
 import { useDynamicRegistrationUiSchema } from '../api';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
-import { useGetDynamicRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useGetDynamicRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationApi';
 import DynamicRegistrationDefinition from '../hoc/DynamicConfigurationDefinition';
 
 

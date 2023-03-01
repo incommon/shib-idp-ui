@@ -2,7 +2,7 @@ import React from 'react';
 import UserActions from '../../admin/container/UserActions';
 import { ProtectRoute } from '../../core/components/ProtectRoute';
 import Spinner from '../../core/components/Spinner';
-import { useGetNewUsersQuery } from '../../store/user/UserSlice';
+import { useGetNewUsersQuery } from '../../store/user/UserApi';
 
 export function UserAccess () {
 
