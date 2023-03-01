@@ -3,7 +3,7 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 
 module.exports = function (app) {
 
-    const port = 8081;
+    const port = 8080;
 
     app.use(
         '/api',
