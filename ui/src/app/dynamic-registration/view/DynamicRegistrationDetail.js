@@ -13,7 +13,7 @@ import { MetadataConfiguration } from '../../metadata/component/MetadataConfigur
 import { Schema } from '../../form/Schema';
 
 import definition from '../hoc/DynamicConfigurationDefinition';
-import { useSelectDynamicRegistrationQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useSelectDynamicRegistrationQuery } from '../../store/dynamic-registration/DynamicRegistrationApi';
 import { DynamicRegistrationActions } from '../hoc/DynamicRegistrationActions';
 import { useCanEnable, useIsAdmin } from '../../core/user/UserContext';
 import { GroupsProvider } from '../../admin/hoc/GroupsProvider';

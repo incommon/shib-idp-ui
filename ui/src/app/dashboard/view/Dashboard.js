@@ -10,9 +10,9 @@ import { useCurrentUserLoading, useIsAdmin, useIsApprover } from '../../core/use
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 import Badge from 'react-bootstrap/Badge';
-import { useGetNewUsersQuery } from '../../store/user/UserSlice';
-import { useGetDisabledSourcesQuery, useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceSlice';
-import { useGetDisabledRegistrationsQuery, useGetUnapprovedRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useGetNewUsersQuery } from '../../store/user/UserApi';
+import { useGetDisabledSourcesQuery, useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceApi';
+import { useGetDisabledRegistrationsQuery, useGetUnapprovedRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationApi';
 
 export function Dashboard () {
 

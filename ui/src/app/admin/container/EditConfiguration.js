@@ -1,63 +1,51 @@
-import React from 'react';
-import { useDispatch } from 'react-redux';
+import React, { Fragment } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
-import { useConfiguration } from '../hooks';
 import { ConfigurationForm } from '../component/ConfigurationForm';
 
-import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
-import { useTranslator } from '../../i18n/hooks';
-import { PropertiesProvider } from '../hoc/PropertiesProvider';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { usePrompt } from '../../core/hooks/usePrompt';
+import { useGetConfigurationQuery, useGetConfigurationsQuery, useUpdateConfigurationMutation } from '../../store/configurations/ConfigurationApi';
+import { configurationReceived } from '../../store/configurations/ConfigurationSlice';
+import { useDispatch } from 'react-redux';
 
-export function EditConfiguration({ configurations }) {
+export function EditConfiguration() {
     const navigate = useNavigate();
-    const notifier = useDispatch();
-    const translator = useTranslator();
     const { id } = useParams();
+    const dispatch = useDispatch();
 
-    const { put, get, response, loading } = useConfiguration({});
+    const { data: configuration = {}, isFetching: loadingDetail, isSuccess: loaded } = useGetConfigurationQuery(id);
+    const { data: configurations = [], isFetching: loadingList } = useGetConfigurationsQuery();
 
     const [blocking, setBlocking] = React.useState(false);
 
-    const [configuration, setConfiguration] = React.useState();
-
-    async function save(config) {
-        let toast;
-        const resp = await put(`${config.resourceId}`, config);
-        if (response.ok) {
-            gotoList();
-            toast = createNotificationAction(`Updated configuration successfully.`, NotificationTypes.SUCCESS);
-        } else {
-            toast = createNotificationAction(`${resp.errorCode} - ${translator(resp.errorMessage)}`, NotificationTypes.ERROR);
-        }
-        if (toast) {
-            notifier(toast);
-        }
-    };
-
-    async function loadConfiguration(id) {
-        const config = await get(`/${id}`);
-        if (response.ok) {
-            setConfiguration(config);
-        }
-    }
-
-    /*eslint-disable react-hooks/exhaustive-deps*/
-    React.useEffect(() => { loadConfiguration(id) }, []);
+    const [update, {isSuccess}] = useUpdateConfigurationMutation();
 
     const cancel = () => {
         gotoList();
     };
 
-    const gotoList = () => {
+    const gotoList = React.useCallback(() => {
         setBlocking(false);
         setTimeout(() => navigate(`/configurations`), 0);
-    };
+    }, [navigate]);
+
+    React.useEffect(() => {
+        if (isSuccess) {
+            gotoList({ refresh: true });
+        }
+    }, [isSuccess, gotoList]);
+
+    React.useEffect(() => {
+        if (loaded) {
+            dispatch(configurationReceived(configuration));
+        }
+    }, [loaded, configuration, dispatch]);
 
     const prompt = usePrompt(blocking, `message.unsaved-editor`);
+
+    const { resourceId } = configuration;
 
     return (
         <div className="container-fluid p-3">
@@ -71,19 +59,23 @@ export function EditConfiguration({ configurations }) {
                     </div>
                 </div>
                 <div className="section-body p-4 border border-top-0 border-info">
-                    {loading ? 
+                    {loadingDetail || loadingList ? 
                     <div className="d-flex justify-content-end flex-fill">
                         <FontAwesomeIcon icon={faSpinner} spin={true} pulse={true} size="lg" />
                     </div>
                     :
-                    <PropertiesProvider>
+                    <Fragment>
                         {configuration && <ConfigurationForm
                             configuration={configuration}
                             configurations={configurations}
-                            loading={loading}
-                            onSave={(data) => save(data)}
-                            onCancel={() => cancel()} /> }
-                    </PropertiesProvider>
+                            loading={loadingDetail || loadingList}
+                            onSave={(configuration) => update({ id: resourceId, configuration: {
+                                ...configuration,
+                                resourceId
+                            } })}
+                            onCancel={() => cancel()} />
+                        }
+                    </Fragment>
                     }
                 </div>
             </section>

@@ -5,7 +5,7 @@ import { Search } from '../component/Search';
 import {DynamicRegistrationList} from '../../dynamic-registration/component/DynamicRegistrationList';
 import {
     useGetDynamicRegistrationsQuery
-} from '../../store/dynamic-registration/DynamicRegistrationSlice';
+} from '../../store/dynamic-registration/DynamicRegistrationApi';
 import { DynamicRegistrationActions } from '../../dynamic-registration/hoc/DynamicRegistrationActions';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';

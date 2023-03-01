@@ -3,7 +3,7 @@ import { ProtectRoute } from '../../core/components/ProtectRoute';
 import Spinner from '../../core/components/Spinner';
 import { DynamicRegistrationList } from '../../dynamic-registration/component/DynamicRegistrationList';
 import { DynamicRegistrationActions } from '../../dynamic-registration/hoc/DynamicRegistrationActions';
-import { useGetDisabledRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useGetDisabledRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationApi';
 
 export function EnableRegistrations () {
 

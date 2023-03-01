@@ -2,39 +2,22 @@ import React from 'react';
 
 import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
-import { useConfiguration } from '../hooks';
-import { Schema } from '../../form/Schema';
 import { ConfigurationForm } from '../component/ConfigurationForm';
-
-import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
-import { useTranslator } from '../../i18n/hooks';
-import { BASE_PATH } from '../../App.constant';
-import { PropertiesProvider } from '../hoc/PropertiesProvider';
-import { useDispatch } from 'react-redux';
 import { usePrompt } from '../../core/hooks/usePrompt';
+import { useGetConfigurationsQuery, useSaveConfigurationMutation } from '../../store/configurations/ConfigurationApi';
+import { useDispatch } from 'react-redux';
+import { configurationReceived } from '../../store/configurations/ConfigurationSlice';
 
-export function NewConfiguration({ configurations }) {
+export function NewConfiguration() {
     const navigate = useNavigate();
-    const notifier = useDispatch();
-    const translator = useTranslator();
-
-    const { post, response, loading } = useConfiguration({});
+    const dispatch = useDispatch();
 
     const [blocking, setBlocking] = React.useState(false);
 
-    async function save(config) {
-        let toast;
-        const resp = await post(``, config);
-        if (response.ok) {
-            gotoList({ refresh: true });
-            toast = createNotificationAction(`Added configuration successfully.`, NotificationTypes.SUCCESS);
-        } else {
-            toast = createNotificationAction(`${resp.errorCode} - ${translator(resp.errorMessage)}`, NotificationTypes.ERROR);
-        }
-        if (toast) {
-            notifier(toast);
-        }
-    };
+    const [create, {isSuccess, isLoading: loading}] = useSaveConfigurationMutation();
+    const { data: configurations = [] } = useGetConfigurationsQuery();
+
+    const save = React.useCallback(async (configuration) => await create({configuration}), [create]);
 
     const cancel = () => {
         gotoList();
@@ -42,10 +25,20 @@ export function NewConfiguration({ configurations }) {
 
     const [configuration] = React.useState({});
 
-    const gotoList = () => {
+    const gotoList = React.useCallback(() => {
         setBlocking(false);
         setTimeout(() => navigate(`/configurations`), 0);
-    };
+    }, [navigate]);
+
+    React.useEffect(() => {
+        dispatch(configurationReceived({name: '', properties: []}));
+    }, [dispatch]);
+
+    React.useEffect(() => {
+        if (isSuccess) {
+            gotoList({ refresh: true });
+        }
+    }, [isSuccess, gotoList]);
 
     const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
@@ -61,18 +54,12 @@ export function NewConfiguration({ configurations }) {
                     </div>
                 </div>
                 <div className="section-body p-4 border border-top-0 border-info">
-                    <PropertiesProvider>
-                        <Schema path={`/${BASE_PATH}assets/schema/configuration/configuration.json`}>
-                            {(schema) =>
-                                <ConfigurationForm
-                                    configuration={configuration}
-                                    configurations={configurations}
-                                    schema={schema}
-                                    loading={loading}
-                                    onSave={(data) => save(data)}
-                                    onCancel={() => cancel()} />}
-                        </Schema>
-                    </PropertiesProvider>
+                    <ConfigurationForm
+                        configuration={configuration}
+                        configurations={configurations}
+                        loading={loading}
+                        onSave={(data) => save(data)}
+                        onCancel={() => cancel()} />
                 </div>
             </section>
         </div>

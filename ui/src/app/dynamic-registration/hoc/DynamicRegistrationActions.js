@@ -7,7 +7,7 @@ import {
     useApproveDynamicRegistrationMutation,
     useEnableDynamicRegistrationMutation,
     useChangeDynamicRegistrationGroupMutation,
-} from '../../store/dynamic-registration/DynamicRegistrationSlice';
+} from '../../store/dynamic-registration/DynamicRegistrationApi';
 
 export function DynamicRegistrationActions ({ children }) {
 

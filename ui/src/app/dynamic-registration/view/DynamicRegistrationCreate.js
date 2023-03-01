@@ -6,7 +6,7 @@ import { Schema } from '../../form/Schema';
 import { FormManager } from '../../form/FormManager';
 import { DynamicRegistrationForm } from '../component/DynamicRegistrationForm';
 import DynamicConfigurationDefinition from '../hoc/DynamicConfigurationDefinition';
-import { useCreateDynamicRegistrationMutation } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useCreateDynamicRegistrationMutation } from '../../store/dynamic-registration/DynamicRegistrationApi';
 import Spinner from '../../core/components/Spinner';
 import { usePrompt } from '../../core/hooks/usePrompt';
 

@@ -9,13 +9,13 @@ import { NavLink, Outlet } from 'react-router-dom';
 
 import Translate from '../../i18n/components/translate';
 
-import { useGetNewUsersQuery } from '../../store/user/UserSlice';
-import { useGetDisabledSourcesQuery, useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceSlice';
+import { useGetNewUsersQuery } from '../../store/user/UserApi';
+import { useGetDisabledSourcesQuery, useGetUnapprovedSourcesQuery } from '../../store/metadata/SourceApi';
 
 import {
     useGetDisabledRegistrationsQuery,
     useGetUnapprovedRegistrationsQuery
-} from '../../store/dynamic-registration/DynamicRegistrationSlice';
+} from '../../store/dynamic-registration/DynamicRegistrationApi';
 import { useIsAdmin, useIsApprover } from '../../core/user/UserContext';
 
 export function ActionsTab() {

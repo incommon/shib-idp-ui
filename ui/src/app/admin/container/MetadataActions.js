@@ -3,7 +3,7 @@ import { DeleteConfirmation } from '../../core/components/DeleteConfirmation';
 import { useMetadataActivator, useMetadataApprover, useMetadataEntity } from '../../metadata/hooks/api';
 
 import { createNotificationAction, NotificationTypes } from '../../store/notifications/NotificationSlice';
-import { useApproveSourceMutation, useDeleteSourceMutation, useEnableSourceMutation } from '../../store/metadata/SourceSlice';
+import { useApproveSourceMutation, useDeleteSourceMutation, useEnableSourceMutation } from '../../store/metadata/SourceApi';
 import { useDispatch } from 'react-redux';
 
 export function MetadataActions ({type, children}) {

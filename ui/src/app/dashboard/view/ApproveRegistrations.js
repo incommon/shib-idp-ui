@@ -2,7 +2,7 @@ import React from 'react';
 import Spinner from '../../core/components/Spinner';
 import { DynamicRegistrationList } from '../../dynamic-registration/component/DynamicRegistrationList';
 import { DynamicRegistrationActions } from '../../dynamic-registration/hoc/DynamicRegistrationActions';
-import { useGetUnapprovedRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useGetUnapprovedRegistrationsQuery } from '../../store/dynamic-registration/DynamicRegistrationApi';
 
 export function ApproveRegistrations () {
 

@@ -15,14 +15,17 @@ import { useTranslator } from '../../i18n/hooks';
 import useFetch from 'use-http';
 import API_BASE_PATH from '../../App.constant';
 import { downloadAsZip } from '../../core/utility/download_as';
+import { useGetConfigurationsQuery } from '../../store/configurations/ConfigurationApi';
 
-export function ConfigurationList({ configurations, onDelete, loading }) {
+export function ConfigurationList({ onDelete, loading }) {
 
     const remove = (id) => {
         onDelete(id);
     }
 
     const translate = useTranslator();
+
+    const { data: configurations } = useGetConfigurationsQuery();
 
     const downloader = useFetch(`${API_BASE_PATH}/shib/property/set`, {
         cachePolicy: 'no-cache',
