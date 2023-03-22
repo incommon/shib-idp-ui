@@ -413,5 +413,5 @@ export const router = createBrowserRouter([
         ]
     }
 ], {
-    basename: BASE_PATH
+    basename: `/${BASE_PATH}`
 });
