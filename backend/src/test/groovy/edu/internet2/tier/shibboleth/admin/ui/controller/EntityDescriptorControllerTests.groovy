@@ -2,6 +2,7 @@ package edu.internet2.tier.shibboleth.admin.ui.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
+import edu.internet2.tier.shibboleth.admin.ui.configuration.JsonSchemaComponentsConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.domain.EntityDescriptor
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.AssertionConsumerServiceRepresentation
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.EntityDescriptorRepresentation
@@ -9,6 +10,9 @@ import edu.internet2.tier.shibboleth.admin.ui.exception.ForbiddenException
 import edu.internet2.tier.shibboleth.admin.ui.exception.InvalidPatternMatchException
 import edu.internet2.tier.shibboleth.admin.ui.exception.ObjectIdExistsException
 import edu.internet2.tier.shibboleth.admin.ui.exception.PersistentEntityNotFound
+import edu.internet2.tier.shibboleth.admin.ui.jsonschema.EntityDescriptorSchemaValidatingControllerAdvice
+import edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocationRegistry
+import edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaValidationFailedException
 import edu.internet2.tier.shibboleth.admin.ui.opensaml.OpenSamlObjects
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Group
@@ -23,18 +27,21 @@ import edu.internet2.tier.shibboleth.admin.ui.util.TestHelpers
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import edu.internet2.tier.shibboleth.admin.util.EntityDescriptorConversionUtils
+import jakarta.persistence.EntityManager
+import jakarta.servlet.ServletException
 import lombok.SneakyThrows
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 import org.springframework.core.io.ClassPathResource
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
-import org.springframework.web.util.NestedServletException
 import spock.lang.Subject
 
-import javax.persistence.EntityManager
 import java.nio.charset.StandardCharsets
 
 import static org.hamcrest.CoreMatchers.containsString
@@ -49,7 +56,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
+@Import([JsonSchemaComponentsConfiguration.class, EDCConfig.class])
 class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
+    @Autowired
+    EntityDescriptorSchemaValidatingControllerAdvice controllerAdvice
+
     @Autowired
     EntityDescriptorRepository entityDescriptorRepository
 
@@ -99,7 +110,7 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         controller.entityDescriptorService = jpaEntityDescriptorService
         controller.restTemplate = mockRestTemplate
 
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build()
+        mockMvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(controllerAdvice).build()
 
         Optional<Role> userRole = roleRepository.findByName("ROLE_USER")
         User user = new User(username: "someUser", roles:[userRole.get()], password: "foo")
@@ -108,6 +119,41 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         
         EntityDescriptorConversionUtils.setOpenSamlObjects(openSamlObjects)
         EntityDescriptorConversionUtils.setEntityService(entityService)
+    }
+
+    // Moved this one test from EntityDescriptorControllerSchemaValidationIntegrationTests
+    @WithMockAdmin
+    def 'POST /EntityDescriptor with invalid payload according to schema validation'() {
+        given:
+        def jsonBody = """            
+              {	            
+	            "serviceProviderName": "SP",
+	            "entityId": "ED",
+	            "organization": null,
+	            "serviceEnabled": true,
+	            "createdDate": null,
+                "modifiedDate": null,
+	            "organization": null,
+	            "contacts": null,
+	            "mdui": null,
+	            "serviceProviderSsoDescriptor": null,
+	            "logoutEndpoints": null,
+	            "securityInfo": null,
+	            "assertionConsumerServices": null,
+	            "relyingPartyOverrides": null,
+                "attributeRelease": null,
+                "current": false
+              }                
+        """
+
+        expect:
+        try {
+            mockMvc.perform(post('/api/EntityDescriptor').contentType(APPLICATION_JSON).content(jsonBody))
+            false
+        }
+        catch (ServletException expected) {
+            expected.getCause() instanceof JsonSchemaValidationFailedException
+        }
     }
 
     @WithMockAdmin
@@ -232,7 +278,7 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         try {
             mockMvc.perform(post('/api/EntityDescriptor').contentType(APPLICATION_JSON).content(edRepJson))
             false
-        } catch (NestedServletException expected) {
+        } catch (ServletException expected) {
             expected.getCause() instanceof InvalidPatternMatchException
         }
     }
@@ -249,6 +295,7 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         AssertionConsumerServiceRepresentation acsRep = new AssertionConsumerServiceRepresentation()
         acsRep.setIndex(0)
         acsRep.setLocationUrl("http://logout.shib.org/dologout")
+        acsRep.setBinding("urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST")
         acsList.add(acsRep)
         edRep.setAssertionConsumerServices(acsList)
 
@@ -274,6 +321,7 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         acsRep = new AssertionConsumerServiceRepresentation()
         acsRep.setIndex(0)
         acsRep.setLocationUrl("http://shib.com/dologout")
+        acsRep.setBinding("urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST")
         acsList.add(acsRep)
         edRep.setAssertionConsumerServices(acsList)
         edRepJson = mapper.writeValueAsString(edRep)
@@ -282,7 +330,7 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         try {
             mockMvc.perform(post('/api/EntityDescriptor').contentType(APPLICATION_JSON).content(edRepJson))
             false
-        } catch (NestedServletException expected) {
+        } catch (ServletException expected) {
             expected.getCause() instanceof InvalidPatternMatchException
         }
     }
@@ -303,11 +351,6 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
 	            "serviceEnabled": true,
 	            "createdDate": null,
                 "modifiedDate": null,
-	            "contacts": null,
-	            "serviceProviderSsoDescriptor": null,
-	            "logoutEndpoints": null,
-	            "securityInfo": null,
-	            "assertionConsumerServices": null,
                 "current": false
               }
         """
@@ -326,33 +369,17 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
     @WithMockUser(value = "someUser", roles = ["USER"])
     def 'POST /EntityDescriptor as user disallows enabling'() {
         given:
-        def expectedEntityId = 'https://shib'
-        def expectedSpName = 'sp1'
+        def expectedEntityId = 'https://shib.org/blah/blah'
+        EntityDescriptorRepresentation edRep = new EntityDescriptorRepresentation()
+        edRep.setEntityId(expectedEntityId)
+        edRep.setServiceProviderName("spName")
+        edRep.setServiceEnabled(true)
 
-        when:
-        def postedJsonBody = """
-              {
-                "serviceProviderName": "$expectedSpName",
-                "entityId": "$expectedEntityId",
-                "organization": null,
-                "serviceEnabled": true,
-                "createdDate": null,
-                "modifiedDate": null,
-                "organization": null,
-                "contacts": null,
-                "mdui": null,
-                "serviceProviderSsoDescriptor": null,
-                "logoutEndpoints": null,
-                "securityInfo": null,
-                "assertionConsumerServices": null,
-                "relyingPartyOverrides": null,
-                "attributeRelease": null
-              }
-        """
+        def edRepJson = mapper.writeValueAsString(edRep)
 
-        then:
+        expect:
         try {
-            mockMvc.perform(post('/api/EntityDescriptor').contentType(APPLICATION_JSON).content(postedJsonBody))
+            mockMvc.perform(post('/api/EntityDescriptor').contentType(APPLICATION_JSON).content(edRepJson))
         }
         catch (Exception e) {
             e instanceof ForbiddenException
@@ -740,35 +767,35 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
 
         then:
         result.andExpect(status().isCreated())
-            .andExpect(content().contentType(APPLICATION_JSON))
-            .andExpect(jsonPath("\$.entityId").value("mockSamlClientId2"))
-            .andExpect(jsonPath("\$.serviceEnabled").value(false))
-            .andExpect(jsonPath("\$.idOfOwner").value("admingroup"))
-            .andExpect(jsonPath("\$.serviceProviderSsoDescriptor.protocolSupportEnum").value("http://openid.net/specs/openid-connect-core-1_0.html"))
-            .andExpect(jsonPath("\$.securityInfo.keyDescriptors[0].name").value("test1"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.clientUri").value("https://example.org/clientUri"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.responseTypes").value("code id_token"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.sectorIdentifierUri").value("https://example.org/sectorIdentifier"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.idTokenEncryptedResponseEnc").value("A256GCM"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.applicationType").value("web"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.tokenEndpointAuthMethod").value("client_secret_basic"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.userInfoEncryptedResponseEnc").value("A192GCM"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.userInfoSignedResponseAlg").value("RS384"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.userInfoEncryptedResponseAlg").value("A192KW"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.grantTypes").value("authorization_code"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.softwareId").value("mockSoftwareId"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.requestObjectEncryptionEnc").value("A128GCM"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.initiateLoginUri").value("https://example.org/initiateLogin"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.tokenEndpointAuthMethod").value("client_secret_basic"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.requestObjectSigningAlg").value("RS256"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.scopes").value("openid profile"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.idTokenEncryptedResponseAlg").value("A256KW"))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.softwareVersion").value("mockSoftwareVersion"))
-            .andExpect(jsonPath(shortNameToOAuth + "postLogoutRedirectUris[0]").value("https://example.org/postLogout"))
-            .andExpect(jsonPath(shortNameToOAuth + "requestUris[0]").value("https://example.org/request"))
-            .andExpect(jsonPath(shortNameToOAuth + "defaultAcrValues").isArray())
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.requireAuthTime").value(Boolean.FALSE))
-            .andExpect(jsonPath(shortNameToOAuth + "attributes.defaultMaxAge").value(Integer.valueOf(0)))
+              .andExpect(content().contentType(APPLICATION_JSON))
+              .andExpect(jsonPath("\$.entityId").value("mockSamlClientId2"))
+              .andExpect(jsonPath("\$.serviceEnabled").value(false))
+              .andExpect(jsonPath("\$.idOfOwner").value("admingroup"))
+              .andExpect(jsonPath("\$.serviceProviderSsoDescriptor.protocolSupportEnum").value("http://openid.net/specs/openid-connect-core-1_0.html"))
+              .andExpect(jsonPath("\$.securityInfo.keyDescriptors[0].name").value("test1"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.clientUri").value("https://example.org/clientUri"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.responseTypes").value("code id_token"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.sectorIdentifierUri").value("https://example.org/sectorIdentifier"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.idTokenEncryptedResponseEnc").value("A256GCM"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.applicationType").value("web"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.tokenEndpointAuthMethod").value("client_secret_basic"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.userInfoEncryptedResponseEnc").value("A192GCM"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.userInfoSignedResponseAlg").value("RS384"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.userInfoEncryptedResponseAlg").value("A192KW"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.grantTypes").value("authorization_code"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.softwareId").value("mockSoftwareId"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.requestObjectEncryptionEnc").value("A128GCM"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.initiateLoginUri").value("https://example.org/initiateLogin"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.tokenEndpointAuthMethod").value("client_secret_basic"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.requestObjectSigningAlg").value("RS256"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.scopes").value("openid profile"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.idTokenEncryptedResponseAlg").value("A256KW"))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.softwareVersion").value("mockSoftwareVersion"))
+              .andExpect(jsonPath(shortNameToOAuth + "postLogoutRedirectUris[0]").value("https://example.org/postLogout"))
+              .andExpect(jsonPath(shortNameToOAuth + "requestUris[0]").value("https://example.org/request"))
+              .andExpect(jsonPath(shortNameToOAuth + "defaultAcrValues").isArray())
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.requireAuthTime").value(Boolean.FALSE))
+              .andExpect(jsonPath(shortNameToOAuth + "attributes.defaultMaxAge").value(Integer.valueOf(0)))
     }
 
     @WithMockAdmin
@@ -830,5 +857,16 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
     @SneakyThrows
     private byte[] fromFile(String path) {
         return new ClassPathResource(path).getInputStream().readAllBytes()
+    }
+
+    @TestConfiguration
+    private static class EDCConfig {
+        @Bean
+        EntityDescriptorSchemaValidatingControllerAdvice controllerAdvice(JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry) {
+            EntityDescriptorSchemaValidatingControllerAdvice result = new EntityDescriptorSchemaValidatingControllerAdvice()
+            result.jsonSchemaResourceLocationRegistry = jsonSchemaResourceLocationRegistry
+            result.init()
+            return result;
+        }
     }
 }

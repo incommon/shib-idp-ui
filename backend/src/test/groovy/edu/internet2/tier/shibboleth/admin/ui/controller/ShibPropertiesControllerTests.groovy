@@ -10,13 +10,11 @@ import edu.internet2.tier.shibboleth.admin.ui.repository.ShibPropertySetReposito
 import edu.internet2.tier.shibboleth.admin.ui.repository.ShibPropertySettingRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.ShibConfigurationService
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
+import jakarta.persistence.EntityManager
+import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
-import org.springframework.web.client.RestTemplate
 import spock.lang.Subject
-
-import javax.persistence.EntityManager
-import javax.transaction.Transactional
 
 import static org.springframework.http.MediaType.APPLICATION_JSON
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -26,7 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-class ShibPropertiesControllerTests  extends AbstractBaseDataJpaTest {
+class ShibPropertiesControllerTests extends AbstractBaseDataJpaTest {
     @Subject
     def controller
 
@@ -46,7 +44,6 @@ class ShibPropertiesControllerTests  extends AbstractBaseDataJpaTest {
     ShibConfigurationService shibConfigurationService
 
     def defaultSetResourceId
-    def mockRestTemplate = Mock(RestTemplate)
     def mockMvc
 
     @Transactional
@@ -252,7 +249,7 @@ class ShibPropertiesControllerTests  extends AbstractBaseDataJpaTest {
 
         when:
         def result = mockMvc.perform(get("/api/shib/property/set/" + savedSet.getResourceId()))
-        System.println(result.andReturn().getResponse().getContentAsString())
+//        outputMockMvcResponseJsonBody(result)
         then:
         result.andExpect(status().isOk())
                 .andExpect(jsonPath("\$.resourceId").value(savedSet.getResourceId()))

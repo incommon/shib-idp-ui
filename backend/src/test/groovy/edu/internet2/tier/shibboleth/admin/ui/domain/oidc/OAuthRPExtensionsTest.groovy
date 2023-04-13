@@ -11,7 +11,7 @@ import edu.internet2.tier.shibboleth.admin.util.EntityDescriptorConversionUtils
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.PropertySource
 
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 @PropertySource("classpath:application.yml")
 class OAuthRPExtensionsTest extends AbstractBaseDataJpaTest {

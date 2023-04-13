@@ -113,7 +113,7 @@ class EntityDescriptorFilesScheduledTasksTests extends AbstractBaseDataJpaTest {
         entityDescriptorFilesScheduledTasks.removeDanglingEntityDescriptorFiles()
 
         then:
-        def file2 = new File(tempPath, file)
-        !file2.exists()
+        def files = new File(file, tempPath)
+        !files.exists()
     }
 }

@@ -2,6 +2,7 @@ package edu.internet2.tier.shibboleth.admin.ui.service;
 
 import org.apache.lucene.store.Directory;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -13,7 +14,7 @@ public interface DirectoryService {
      * @param resourceId the resource to get the Directory for
      * @return Directory
      */
-    Directory getDirectory(String resourceId);
+    Directory getDirectory(String resourceId) throws IOException;
 
     List<Directory> getDirectories();
 }

@@ -1,5 +1,6 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +10,6 @@ import org.opensaml.core.xml.XMLObject;
 import org.opensaml.xmlsec.encryption.AlgorithmIdentifierType;
 
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
 
 @Entity
 @Audited

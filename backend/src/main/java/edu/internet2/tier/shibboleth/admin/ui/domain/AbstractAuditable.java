@@ -3,6 +3,13 @@ package edu.internet2.tier.shibboleth.admin.ui.domain;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.Hidden;
+import jakarta.persistence.Column;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Transient;
 import lombok.EqualsAndHashCode;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -13,30 +20,25 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import javax.persistence.Column;
-import javax.persistence.EntityListeners;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.Transient;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
-@EqualsAndHashCode(exclude = {"current"})
 @Audited
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public abstract class AbstractAuditable implements Auditable {
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Hidden
+    @EqualsAndHashCode.Include
     protected Long id;
 
     @CreationTimestamp
@@ -56,11 +58,13 @@ public abstract class AbstractAuditable implements Auditable {
     @Column(name = "created_by")
     @CreatedBy
     @Hidden
+    @EqualsAndHashCode.Include
     private String createdBy;
 
     @Column(name = "modified_by")
     @LastModifiedBy
     @Hidden
+    @EqualsAndHashCode.Include
     private String modifiedBy;
 
     @Transient
@@ -139,5 +143,11 @@ public abstract class AbstractAuditable implements Auditable {
                 .atOffset(ZoneOffset.UTC)
                 .toZonedDateTime()
                 .truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    @EqualsAndHashCode.Include
+    public String equalsAndHashCodeDates() {
+        return (createdDate == null ? "" : DATE_TIME_FORMATTER.format(createdDate)) +
+               (modifiedDate == null ? "" : DATE_TIME_FORMATTER.format(modifiedDate));
     }
 }

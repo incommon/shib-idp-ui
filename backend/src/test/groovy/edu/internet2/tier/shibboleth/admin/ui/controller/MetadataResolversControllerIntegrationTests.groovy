@@ -391,11 +391,6 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
     @TestConfiguration
     private static class MRCILocalConfig {
         @Bean
-        DirectoryService directoryService() {
-            return new DirectoryServiceImpl()
-        }
-
-        @Bean
         MetadataResolversController metadataResolversController(MetadataResolverRepository metadataResolverRepository, MetadataResolverValidationService metadataResolverValidationService,
                                                                 MetadataResolverService metadataResolverService, MetadataResolversPositionOrderContainerService positionOrderContainerService,
                                                                 IndexWriterService indexWriterService, MetadataResolver chainingMetadataResolver,

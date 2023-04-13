@@ -7,6 +7,7 @@ import edu.internet2.tier.shibboleth.admin.ui.exception.ObjectIdExistsException
 import edu.internet2.tier.shibboleth.admin.ui.exception.PersistentEntityNotFound
 import edu.internet2.tier.shibboleth.admin.ui.repository.AttributeBundleRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.AttributeBundleService
+import jakarta.servlet.ServletException
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
@@ -16,7 +17,6 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.util.NestedServletException
 import spock.lang.Specification
 
 import static org.hamcrest.Matchers.containsInAnyOrder
@@ -102,7 +102,7 @@ class AttributeBundleControllerTests extends Specification {
         try {
             mockMvc.perform(post('/api/custom/entity/bundles').contentType(APPLICATION_JSON).content(json))
             false
-        } catch (NestedServletException expected) {
+        } catch (ServletException expected) {
             expected.getCause() instanceof ObjectIdExistsException
         }
 
@@ -146,7 +146,7 @@ class AttributeBundleControllerTests extends Specification {
         try {
             mockMvc.perform(delete("/api/custom/entity/bundles/randomIDValdoesntexist"))
             false
-        } catch (NestedServletException expected) {
+        } catch (ServletException expected) {
             expected instanceof PersistentEntityNotFound
         }
 
@@ -178,7 +178,7 @@ class AttributeBundleControllerTests extends Specification {
         try {
             mockMvc.perform(put('/api/custom/entity/bundles').contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(bundle)))
             false
-        } catch (NestedServletException expected) {
+        } catch (ServletException expected) {
             expected.getCause() instanceof PersistentEntityNotFound
         }
 

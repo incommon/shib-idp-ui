@@ -1,11 +1,11 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OrderColumn;
 import lombok.EqualsAndHashCode;
 
 import javax.annotation.Nullable;
-import javax.persistence.ElementCollection;
-import javax.persistence.Entity;
-import javax.persistence.OrderColumn;
 import java.util.List;
 
 @Entity

@@ -8,8 +8,10 @@ import edu.internet2.tier.shibboleth.admin.ui.configuration.CustomPropertiesConf
 import edu.internet2.tier.shibboleth.admin.ui.configuration.SearchConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.ShibUIConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.StringTrimModule
+import edu.internet2.tier.shibboleth.admin.ui.controller.support.RestControllersSupport
 import edu.internet2.tier.shibboleth.admin.ui.opensaml.OpenSamlObjects
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository
+import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.model.listener.GroupUpdatedEntityListener
 import edu.internet2.tier.shibboleth.admin.ui.security.model.listener.UserUpdatedEntityListener
 import edu.internet2.tier.shibboleth.admin.ui.security.permission.IShibUiPermissionEvaluator
@@ -19,14 +21,17 @@ import edu.internet2.tier.shibboleth.admin.ui.security.repository.GroupsReposito
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.OwnershipRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.service.GroupServiceForTesting
 import edu.internet2.tier.shibboleth.admin.ui.security.service.GroupServiceImpl
+import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService
+import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryService
+import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.util.AttributeUtility
 import edu.internet2.tier.shibboleth.admin.util.ModelRepresentationConversions
+import org.springframework.boot.SpringBootConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
-import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
@@ -36,7 +41,7 @@ import java.time.format.DateTimeFormatter
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL
 
-@Configuration
+@SpringBootConfiguration
 @Import([ShibUIConfiguration.class, CustomPropertiesConfiguration.class, SearchConfiguration.class])
 @ComponentScan(basePackages=[ "edu.internet2.tier.shibboleth.admin.ui.service", "edu.internet2.tier.shibboleth.admin.ui.security.service",
                               "edu.internet2.tier.shibboleth.admin.ui.security.model.listener"])
@@ -48,7 +53,7 @@ class BaseDataJpaTestConfiguration {
 
     @Bean
     @Primary
-    GroupServiceForTesting groupServiceForTesting(GroupsRepository groupRepo, OwnershipRepository ownershipRepository) {
+    IGroupService groupServiceForTesting(GroupsRepository groupRepo, OwnershipRepository ownershipRepository) {
         GroupServiceForTesting result = new GroupServiceForTesting(new GroupServiceImpl().with {
             it.groupRepository = groupRepo
             it.ownershipRepository = ownershipRepository
@@ -113,5 +118,18 @@ class BaseDataJpaTestConfiguration {
     @Bean
     public IShibUiPermissionEvaluator shibUiPermissionEvaluator(DynamicRegistrationInfoRepository driRepo, EntityDescriptorRepository entityDescriptorRepository, UserService userService) {
         return new ShibUiPermissionDelegate(driRepo, entityDescriptorRepository, userService);
+    }
+
+    @Bean
+    DirectoryService directoryService() {
+        return new DirectoryServiceImpl("/tmp/shibui-cache")
+    }
+
+    @Bean
+    public RestControllersSupport restControllersSupport(MetadataResolverRepository resolverRepository) {
+        return new RestControllersSupport().with {
+            it.resolverRepository = resolverRepository
+            it
+        }
     }
 }

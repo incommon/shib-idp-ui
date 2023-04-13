@@ -5,7 +5,7 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.CustomEntityAttributeDefini
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
 
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 /**
  * Tests to validate the repo and model for custom entity attributes

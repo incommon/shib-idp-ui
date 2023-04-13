@@ -8,8 +8,8 @@ import edu.internet2.tier.shibboleth.admin.ui.repository.ShibPropertySetReposito
 import edu.internet2.tier.shibboleth.admin.ui.repository.ShibPropertySettingRepository
 import org.springframework.beans.factory.annotation.Autowired
 
-import javax.persistence.EntityManager
-import javax.transaction.Transactional
+import jakarta.persistence.EntityManager
+import jakarta.transaction.Transactional
 
 class ShibConfigurationServiceTests extends AbstractBaseDataJpaTest {
     @Autowired

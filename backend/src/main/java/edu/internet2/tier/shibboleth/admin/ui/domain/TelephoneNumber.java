@@ -1,9 +1,8 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
-
-import javax.persistence.Column;
-import javax.persistence.Entity;
 
 @Entity
 @EqualsAndHashCode(callSuper = true)

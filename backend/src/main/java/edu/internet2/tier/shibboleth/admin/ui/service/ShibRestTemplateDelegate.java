@@ -18,7 +18,6 @@ import org.springframework.web.client.RestTemplate;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -69,7 +68,7 @@ public class ShibRestTemplateDelegate {
             if (response.getStatusCode() == HttpStatus.CREATED) {
                 dri.setClientId(((Map)response.getBody()).get("client_id").toString());
             }
-            return response.getStatusCode();
+            return HttpStatus.resolve(response.getStatusCode().value());
         }
         catch (URISyntaxException e) {
             throw new RuntimeException(e);

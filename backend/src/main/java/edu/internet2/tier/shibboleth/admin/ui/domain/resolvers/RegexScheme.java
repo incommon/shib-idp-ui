@@ -1,12 +1,12 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
 import javax.validation.constraints.NotNull;
 
 /**

@@ -14,8 +14,8 @@ import org.opensaml.saml.metadata.resolver.MetadataResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
@@ -27,7 +27,7 @@ import java.util.Set;
 /**
  * this is a temporary class until a better way of doing this is found.
  */
-@Configuration
+@SpringBootConfiguration
 public class MetadataResolverConfiguration {
     private static final Logger logger = LoggerFactory.getLogger(MetadataResolverConfiguration.class);
 

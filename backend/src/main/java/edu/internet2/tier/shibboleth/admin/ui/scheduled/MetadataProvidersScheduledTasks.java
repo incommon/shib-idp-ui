@@ -6,8 +6,8 @@ import net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.WritableResource;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -22,7 +22,7 @@ import javax.xml.transform.stream.StreamResult;
 import java.io.IOException;
 import java.io.StringWriter;
 
-@Configuration
+@SpringBootConfiguration
 @ConditionalOnProperty("shibui.metadataProviders.target")
 @EnableSchedulerLock(defaultLockAtMostFor = "30m")
 public class MetadataProvidersScheduledTasks {

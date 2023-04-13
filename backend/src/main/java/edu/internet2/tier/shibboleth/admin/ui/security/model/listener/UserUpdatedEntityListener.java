@@ -5,12 +5,12 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Ownership;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.GroupsRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.OwnershipRepository;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.PostRemove;
+import jakarta.persistence.PostUpdate;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.persistence.PostLoad;
-import javax.persistence.PostPersist;
-import javax.persistence.PostRemove;
-import javax.persistence.PostUpdate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -21,7 +21,6 @@ public class UserUpdatedEntityListener implements ILazyLoaderHelper {
     /**
      * @see https://stackoverflow.com/questions/12155632/injecting-a-spring-dependency-into-a-jpa-entitylistener
      */
-    @Autowired
     public static void init(OwnershipRepository repo, GroupsRepository groupRepo) {
         UserUpdatedEntityListener.ownershipRepository = repo;
         UserUpdatedEntityListener.groupRepository = groupRepo;

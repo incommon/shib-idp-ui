@@ -1,13 +1,13 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.filters;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.AbstractAuditable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.OrderColumn;
 import lombok.EqualsAndHashCode;
 
-import javax.persistence.Column;
-import javax.persistence.ElementCollection;
-import javax.persistence.FetchType;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.OrderColumn;
 import java.util.ArrayList;
 import java.util.List;
 

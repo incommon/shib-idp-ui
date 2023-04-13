@@ -80,6 +80,17 @@ class GroupServiceTests extends AbstractBaseDataJpaTest {
         groupService.doesStringMatchGroupPattern("AAA", "foobar")
         !groupService.doesStringMatchGroupPattern("AAA", "something")
         groupService.doesStringMatchGroupPattern("AAA", "/foobar/")
+
+        when:
+        // the new NashornScriptEngineFactory engine doesn't work with this (though it ran fine using the nashhorn
+        // engine from java 11
+        g.setValidationRegex('^(?:https?:\\/\\/)?(?:[^.]+\\.)?shib\\.org(\\/.*)?$')
+        groupRepository.saveAndFlush(g)
+
+        then:
+        groupService.doesStringMatchGroupPattern("AAA", "https://shib.org")
+        !groupService.doesStringMatchGroupPattern("AAA", "something")
+        groupService.doesStringMatchGroupPattern("AAA", "https://foo.shib.org/controller")
     }
 
     def "CRUD operations - approver groups" () {

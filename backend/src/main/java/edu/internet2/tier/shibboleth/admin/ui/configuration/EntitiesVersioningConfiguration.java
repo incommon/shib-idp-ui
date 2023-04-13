@@ -6,13 +6,12 @@ import edu.internet2.tier.shibboleth.admin.ui.service.EntityDescriptorVersionSer
 import edu.internet2.tier.shibboleth.admin.ui.service.EnversEntityDescriptorVersionService;
 import edu.internet2.tier.shibboleth.admin.ui.service.EnversMetadataResolverVersionService;
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverVersionService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
-@Configuration
+@SpringBootConfiguration
 public class EntitiesVersioningConfiguration {
 
     @PersistenceContext

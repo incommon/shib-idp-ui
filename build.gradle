@@ -28,5 +28,10 @@ release {
     }
 }
 
+// Update and run this to update the gradle-wrapper.jar and gradle-wrapper.properties file in the project
+task gv76(type: Wrapper) {
+    gradleVersion = '7.6' // current as of 1-23-23
+}
+
 afterReleaseBuild.dependsOn project.getTasksByName('githubRelease', false)
 afterReleaseBuild.dependsOn project.getTasksByName('dockerTagsPush', true)

@@ -12,8 +12,8 @@ import org.opensaml.core.xml.io.MarshallingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +38,7 @@ import static java.util.stream.Collectors.toSet;
  *
  * @since 1.0
  */
-@Configuration
+@SpringBootConfiguration
 @ConditionalOnProperty(name = "shibui.metadata-dir")
 @EnableSchedulerLock(defaultLockAtMostFor = "${shibui.maxTask.lockTime:30m}")
 public class EntityDescriptorFilesScheduledTasks {

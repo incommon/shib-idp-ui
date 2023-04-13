@@ -1,7 +1,7 @@
 pipeline {
   agent any
   tools{
-    jdk 'JDK11'
+    jdk 'JDK17'
   }
   options {
     disableConcurrentBuilds()

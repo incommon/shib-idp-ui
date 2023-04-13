@@ -3,14 +3,13 @@ package edu.internet2.tier.shibboleth.admin.ui.service
 import com.opencsv.CSVReader
 import edu.internet2.tier.shibboleth.admin.ui.domain.shib.properties.ShibConfigurationProperty
 import groovy.util.logging.Slf4j
+import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.context.event.ApplicationStartedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Component
-
-import javax.transaction.Transactional
 
 @Component
 @Slf4j

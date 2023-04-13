@@ -1,4 +1,4 @@
-package edu.internet2.tier.shibboleth.admin.ui.configuration.auto;
+package edu.internet2.tier.shibboleth.admin.ui.configuration;
 
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Group;

@@ -2,11 +2,11 @@ package edu.internet2.tier.shibboleth.admin.ui.envers;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.AbstractAuditable;
 import edu.internet2.tier.shibboleth.admin.ui.domain.versioning.Version;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import org.hibernate.envers.AuditReaderFactory;
 import org.hibernate.envers.query.AuditEntity;
 
-import javax.persistence.EntityManager;
-import javax.persistence.NoResultException;
 import java.util.List;
 
 import static java.util.Comparator.comparing;

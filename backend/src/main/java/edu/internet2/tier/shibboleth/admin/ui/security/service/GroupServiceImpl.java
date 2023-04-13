@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class GroupServiceImpl implements IGroupService {
     private static final String CHECK_REGEX = "function isValid(exp){try{new RegExp(exp);return true;}catch(e){return false;}};isValid(rgx);";
     private static final String REGEX_MATCHER = "function validate(r, s){ return RegExp(r).test(s);};validate(rgx, str);";
-    private final ScriptEngine engine = new ScriptEngineManager().getEngineByName("JavaScript");
+    private final ScriptEngine engine = new ScriptEngineManager().getEngineByName("JavaScript"); // This lets us plug in graal or nashorn
 
     @Autowired
     protected ApproversRepository approversRepository;

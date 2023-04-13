@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
 import spock.lang.Subject
 
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 import static org.springframework.http.MediaType.APPLICATION_XML
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get

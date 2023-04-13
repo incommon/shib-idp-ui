@@ -7,6 +7,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Group
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import groovy.json.JsonOutput
+import jakarta.servlet.ServletException
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.annotation.Rollback
@@ -14,7 +15,6 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.HttpClientErrorException
-import org.springframework.web.util.NestedServletException
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -186,7 +186,7 @@ class UsersControllerIntegrationTests extends AbstractBaseDataJpaTest {
             mockMvc.perform(get("$RESOURCE_URI/nonadmin"))
             false
         }
-        catch (NestedServletException expectedResult) {
+        catch (ServletException expectedResult) {
             expectedResult.getCause() instanceof HttpClientErrorException
         }
     }

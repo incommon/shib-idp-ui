@@ -23,7 +23,7 @@ import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import spock.lang.Subject
 
-import javax.transaction.Transactional
+import jakarta.transaction.Transactional
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath

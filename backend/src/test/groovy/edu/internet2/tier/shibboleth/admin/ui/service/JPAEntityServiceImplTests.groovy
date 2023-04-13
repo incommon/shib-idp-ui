@@ -37,7 +37,7 @@ class JPAEntityServiceImplTests extends AbstractBaseDataJpaTest {
 
         then:
         //TODO: Similar to JPAFilterServiceImplTests, should we do a more thorough test or is checking the count sufficient?
-        result.size == 1 + TestHelpers.determineCountOfAttributesFromRelyingPartyOverrides(representation.getRelyingPartyOverrides())
+        result.size() == 1 + TestHelpers.determineCountOfAttributesFromRelyingPartyOverrides(representation.getRelyingPartyOverrides())
     }
 
     def "getAttributeFromAttributeReleaseList builds an attribute properly"() {
@@ -57,7 +57,7 @@ class JPAEntityServiceImplTests extends AbstractBaseDataJpaTest {
 
         then:
         result.name == expectedAttributeName
-        result.attributeValues.size == listOfStrings.size
+        result.attributeValues.size() == listOfStrings.size()
         result.attributeValues.each {
             listOfStrings.contains(it.value)
             it.namespaceURI == expectedNamespaceURI

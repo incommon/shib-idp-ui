@@ -1,12 +1,12 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import javax.persistence.Embeddable;
 
 @Embeddable
 @NoArgsConstructor
@@ -24,7 +24,8 @@ public class ReloadableMetadataResolverAttributes {
 
     private String maxRefreshDelay;
 
-    private Double refreshDelayFactor;
+    @Column(precision=2)
+    private Float refreshDelayFactor;
 
     private String indexesRef;
 
