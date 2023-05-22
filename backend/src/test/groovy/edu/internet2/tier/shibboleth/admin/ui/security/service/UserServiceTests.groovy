@@ -5,12 +5,16 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Group
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Ownership
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
+import edu.internet2.tier.shibboleth.admin.ui.security.model.UserLoginRecord
+
+import java.text.SimpleDateFormat
 
 class UserServiceTests extends AbstractBaseDataJpaTest {
     Role userRole
 
     def setup() {
         userRole = roleRepository.findByName("ROLE_USER").get()
+        userLoginRecordRepository.deleteAll()
     }
 
     protected createAdminUser() {
@@ -162,5 +166,39 @@ class UserServiceTests extends AbstractBaseDataJpaTest {
 
         then:
         gbUpdated.ownedItems.size() == 1
+    }
+
+    def "when user login - ensure record is created"() {
+        given:
+        SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd-MM-yyyy")
+
+        Date current = new Date();
+        String formattedDate = DATE_FORMAT.format(current)
+        UserLoginRecord ulr = new UserLoginRecord("username", current, formattedDate)
+
+        expect:
+        userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isEmpty()
+        userLoginRecordRepository.count() == 0
+
+        when:
+        userService.updateLoginRecord("username")
+
+        then:
+        userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isPresent()
+        userLoginRecordRepository.count() == 1
+
+        when: 'try adding again should not change result'
+        userService.updateLoginRecord("username")
+
+        then:
+        userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isPresent()
+        userLoginRecordRepository.count() == 1
+
+        when:
+        userService.updateLoginRecord("username2")
+
+        then:
+        userLoginRecordRepository.findByUsernameAndLogin("username2", formattedDate).isPresent()
+        userLoginRecordRepository.count() == 2
     }
 }

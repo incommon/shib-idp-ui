@@ -1,16 +1,16 @@
 package net.unicon.shibui.pac4j
 
+import edu.internet2.tier.shibboleth.admin.ui.security.model.Group
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.OwnershipRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.RoleRepository
+import edu.internet2.tier.shibboleth.admin.ui.security.repository.UserLoginRecordRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.UserRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.service.GroupServiceForTesting
+import edu.internet2.tier.shibboleth.admin.ui.security.service.IRolesService
 import edu.internet2.tier.shibboleth.admin.ui.security.service.RolesServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService
-import jakarta.servlet.FilterChain
-import jakarta.servlet.http.HttpServletRequest
-import jakarta.servlet.http.HttpServletResponse
 import org.pac4j.core.matching.matcher.PathMatcher
 import org.pac4j.saml.profile.SAML2Profile
 import org.springframework.beans.factory.annotation.Autowired
@@ -26,6 +26,11 @@ import org.springframework.test.context.ContextConfiguration
 import org.springframework.transaction.annotation.Transactional
 import spock.lang.Specification
 import spock.lang.Subject
+
+import javax.servlet.FilterChain
+import javax.servlet.http.HttpServletRequest
+import javax.servlet.http.HttpServletResponse
+import java.text.SimpleDateFormat
 
 @DataJpaTest
 @ContextConfiguration(classes=[Pac4JTestingConfig])
@@ -51,6 +56,9 @@ class AddNewUserFilterTests extends Specification {
 
     @Autowired
     Pac4jConfigurationProperties pac4jConfigurationProperties
+
+    @Autowired
+    UserLoginRecordRepository userLoginRecordRepository
 
     @Autowired
     UserRepository userRepository
@@ -99,6 +107,44 @@ class AddNewUserFilterTests extends Specification {
         roles.each {
             roleRepository.save(it)
         }
+
+        Group gb = new Group()
+        gb.setResourceId("testingGroupBBB")
+        gb.setName("Group BBB")
+        gb.setValidationRegex("^(?:https?:\\/\\/)?(?:[^.]+\\.)?shib\\.org(\\/.*)?\$")
+        gb = groupService.createGroup(gb)
+
+        Optional<Role> userRole = roleRepository.findByName("ROLE_USER")
+        User user = new User(username: "someUser", roles:[userRole.get()], password: "foo")
+        user.setGroup(gb)
+        userService.save(user)
+    }
+
+    def "user logged in"() {
+        given:
+        ['Username': 'someUser',
+         'FirstName': 'Some',
+         'LastName': 'User',
+         'Email': 'someUser@institution.edu'].each { key, value ->
+            saml2Profile.getAttribute(profileMapping."get${key}"()) >> [value]
+        }
+        saml2Profile.getUsername() >> "someUser"
+
+        SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd-MM-yyyy")
+
+        Date current = new Date();
+        String formattedDate = DATE_FORMAT.format(current)
+
+        expect:
+        userLoginRecordRepository.findByUsernameAndLogin("someUser", formattedDate).isEmpty()
+        userLoginRecordRepository.count() == 0
+
+        when:
+        addNewUserFilter.doFilter(request, response, chain)
+
+        then:
+        userLoginRecordRepository.findByUsernameAndLogin("someUser", formattedDate).isPresent()
+        userLoginRecordRepository.count() == 1
     }
 
     def "new user created"() {

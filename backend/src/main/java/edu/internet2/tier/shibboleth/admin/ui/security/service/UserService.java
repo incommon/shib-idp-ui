@@ -10,8 +10,10 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.OwnerType;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Ownership;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User;
+import edu.internet2.tier.shibboleth.admin.ui.security.model.UserLoginRecord;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.OwnershipRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.RoleRepository;
+import edu.internet2.tier.shibboleth.admin.ui.security.repository.UserLoginRecordRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.UserRepository;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -21,7 +23,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +38,8 @@ import static edu.internet2.tier.shibboleth.admin.ui.security.service.UserAccess
 @Service
 @NoArgsConstructor
 public class UserService {
+    private final static SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd-MM-yyyy");
+
     @Autowired
     private IGroupService groupService;
 
@@ -42,6 +48,9 @@ public class UserService {
 
     @Autowired
     private RoleRepository roleRepository;
+
+    @Autowired
+    private UserLoginRecordRepository userLoginRecordRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -139,6 +148,8 @@ public class UserService {
         HashSet<String> result = new HashSet<>();
         user.ifPresent(value -> value.getRoles().forEach(role -> result.add(role.getName())));
         return result;
+
+
     }
 
      // @TODO - probably delegate this out to something plugable at some point
@@ -235,5 +246,19 @@ public class UserService {
 
     public boolean currentUserCanEnable() {
         return getCurrentUser().getRole().equals("ROLE_ENABLE");
+    }
+
+    /**
+     * Ensure there exists a login record for this username and today's date
+     * @param username
+     */
+    public void updateLoginRecord(String username) {
+        Date current = new Date();
+        String formattedDate = DATE_FORMAT.format(current);
+
+        if (userLoginRecordRepository.findByUsernameAndLogin(username,formattedDate).isEmpty()) {
+            UserLoginRecord ulr = new UserLoginRecord(username, current, formattedDate);
+            userLoginRecordRepository.saveAndFlush(ulr);
+        }
     }
 }
