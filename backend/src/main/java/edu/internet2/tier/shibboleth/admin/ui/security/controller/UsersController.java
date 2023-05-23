@@ -92,6 +92,13 @@ public class UsersController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional(readOnly = true)
+    @GetMapping("/loginCount")
+    public int getDailyLoginCount() {
+        return userService.getDailyLoginCount();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
     @GetMapping("/{username}")
     public ResponseEntity<?> getOne(@PathVariable String username) {
         return ResponseEntity.ok(findUserOrThrowHttp404(username));
