@@ -6,6 +6,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Ownership
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
 import edu.internet2.tier.shibboleth.admin.ui.security.model.UserLoginRecord
+import org.apache.commons.lang.time.DateUtils
 
 import java.text.SimpleDateFormat
 
@@ -193,6 +194,7 @@ class UserServiceTests extends AbstractBaseDataJpaTest {
         then:
         userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isPresent()
         userLoginRecordRepository.count() == 1
+        userService.getDailyLoginCount() == 1
 
         when:
         userService.updateLoginRecord("username2")
@@ -200,5 +202,16 @@ class UserServiceTests extends AbstractBaseDataJpaTest {
         then:
         userLoginRecordRepository.findByUsernameAndLogin("username2", formattedDate).isPresent()
         userLoginRecordRepository.count() == 2
+        userService.getDailyLoginCount() == 2
+
+        when: 'older logins in db, should be same counts'
+        Date older = DateUtils.addDays(new Date(), -3)
+        String formattedDate2 = DATE_FORMAT.format(older)
+        UserLoginRecord ulr2 = new UserLoginRecord("username", older, formattedDate2)
+        userLoginRecordRepository.save(ulr2)
+
+        then:
+        userLoginRecordRepository.count() == 3
+        userService.getDailyLoginCount() == 2
     }
 }

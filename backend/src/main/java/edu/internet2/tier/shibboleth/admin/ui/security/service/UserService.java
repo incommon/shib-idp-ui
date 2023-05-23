@@ -17,6 +17,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.repository.UserLoginRecor
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.UserRepository;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -260,5 +262,10 @@ public class UserService {
             UserLoginRecord ulr = new UserLoginRecord(username, current, formattedDate);
             userLoginRecordRepository.saveAndFlush(ulr);
         }
+    }
+
+    public int getDailyLoginCount() {
+        Date since = DateUtils.addDays(new Date(), -1);
+        return userLoginRecordRepository.countLoginsSince(since);
     }
 }
