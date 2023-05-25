@@ -23,6 +23,8 @@ import org.opensaml.saml.metadata.resolver.impl.ResourceBackedMetadataResolver
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.actuate.info.InfoContributor
+import org.springframework.boot.actuate.info.InfoEndpoint
 import org.springframework.boot.web.client.RestTemplateBuilder
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -134,5 +136,10 @@ class TestConfiguration {
             it.ownershipRepository = ownershipRepository
             return it
         }
+    }
+
+    @Bean
+    public InfoEndpoint getInfoEndpoint() {
+        return new InfoEndpoint(new ArrayList<InfoContributor>());
     }
 }
