@@ -60,4 +60,6 @@ public interface EntityDescriptorRepository extends JpaRepository<EntityDescript
                    "   and e.approved = false")
     List<EntityDescriptorProjection> getEntityDescriptorsNeedingApproval(@Param("groupIds") List<String> groupIds);
 
+    @Query("SELECT COUNT(ed) FROM EntityDescriptor ed WHERE ed.serviceEnabled = true")
+    int getActiveEntityCount();
 }

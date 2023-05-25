@@ -1,8 +1,10 @@
 package edu.internet2.tier.shibboleth.admin.ui.beacon;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 @Data
+@Accessors(chain = true)
 public class BeaconDetail {
     private String msgType = "TIERBEACON";
     private String msgName = "TIER";
@@ -15,7 +17,3 @@ public class BeaconDetail {
 
     private ShibuiDetail shibui;
 }
-
-//    "tbProduct": "ShibUI (shibui.beacon.productName)",
-//    "tbProductVersion": "1.17.4 (can we get this from the app?)",
-//    "tbTIERRelease": "(if the TAP container: 1.17.4; if the Unicon package, INTERNAL_1.17.4)",

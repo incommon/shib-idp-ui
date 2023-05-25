@@ -1,9 +1,11 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
 import lombok.Data;
+import lombok.Setter;
 
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import javax.persistence.Transient;
 
 @Data
 @Entity
@@ -14,6 +16,15 @@ public class BeaconConfiguration {
     private String installationId;
 
     private String sendCron;
+
+    // Comma separated list of the auth mechanisms used.
+    @Setter
+    @Transient
+    private static String authMechanisms = "unset";
+
+    public static String getAuthMechanisms() {
+        return authMechanisms;
+    }
 
     /**
      * enforce that id will only ever be 1

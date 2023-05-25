@@ -1,5 +1,6 @@
 package edu.internet2.tier.shibboleth.admin.ui.configuration.auto;
 
+import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.security.DefaultAuditorAware;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User;
@@ -80,6 +81,7 @@ public class WebSecurityConfig {
     @Bean
     @Profile("!no-auth")
     public WebSecurityConfigurerAdapter defaultAuth() {
+        BeaconConfiguration.setAuthMechanisms("default");
         return new WebSecurityConfigurerAdapter() {
 
             @Override

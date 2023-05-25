@@ -1,33 +1,78 @@
 package edu.internet2.tier.shibboleth.admin.ui.service;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.internet2.tier.shibboleth.admin.ui.beacon.BeaconDetail;
+import edu.internet2.tier.shibboleth.admin.ui.beacon.ShibuiDetail;
+import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
+import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconConfigurationRepository;
+import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository;
+import edu.internet2.tier.shibboleth.admin.ui.repository.FilterRepository;
+import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository;
+import edu.internet2.tier.shibboleth.admin.ui.security.repository.GroupsRepository;
+import edu.internet2.tier.shibboleth.admin.ui.security.repository.RoleRepository;
+import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
 import lombok.SneakyThrows;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.actuate.info.InfoEndpoint;
 
+import java.util.Arrays;
 import java.util.Map;
 
 public class BeaconDataServiceImpl implements IBeaconDataService {
     private ObjectMapper mapper;
     private String productName;
+    private String tierVersion;
     private String version;
 
-    public BeaconDataServiceImpl(String productName, InfoEndpoint info) {
+    private EntityDescriptorRepository entityDescriptorRepository;
+    private MetadataResolverRepository metadataResolverRepository;
+    private FilterRepository filterRepository;
+    private GroupsRepository groupsRepository;
+    private RoleRepository roleRepository;
+    private BeaconConfigurationRepository beaconConfigurationRepository;
+    private UserService userService;
+
+    public BeaconDataServiceImpl(String productName, InfoEndpoint info, String tierVersion, EntityDescriptorRepository entityDescriptorRepository,
+                                 MetadataResolverRepository metadataResolverRepository, FilterRepository filterRepository, GroupsRepository groupsRepository,
+                                 RoleRepository roleRepository, BeaconConfigurationRepository beaconConfigurationRepository, UserService userService) {
         mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL); // skip any null values
 
         this.productName = productName;
-        version = info.info().get("build") == null ? "unknown" : ((Map)info.info().get("build")).get("version").toString();
+        this.version = info.info().get("build") == null ? "unknown" : ((Map)info.info().get("build")).get("version").toString();
+        this.tierVersion = StringUtils.isBlank(tierVersion) ? "NA" : tierVersion;
+
+        this.entityDescriptorRepository = entityDescriptorRepository;
+        this.metadataResolverRepository = metadataResolverRepository;
+        this.filterRepository = filterRepository;
+        this.groupsRepository = groupsRepository;
+        this.roleRepository = roleRepository;
+        this.beaconConfigurationRepository = beaconConfigurationRepository;
+        this.userService = userService;
     }
 
     @Override
     @SneakyThrows
-    public String getBeaconData() throws JsonProcessingException {
-        BeaconDetail detail = new BeaconDetail();
-        detail.setTbProduct(productName);
-        detail.setTbProductVersion(version);
+    public String getBeaconData() {
+        BeaconDetail detail = new BeaconDetail().setTbProduct(productName).setTbProductVersion(version).setTbTIERRelease(tierVersion).setShibui(getShibuiDetailData());
+
         return mapper.writeValueAsString(detail);
+    }
+
+    private ShibuiDetail getShibuiDetailData() {
+        BeaconConfiguration configuration = beaconConfigurationRepository.getReferenceById(1);
+
+        ShibuiDetail detail = ShibuiDetail.builder()
+                                .installationID(configuration.getInstallationId())
+                                .authMechanisms(Arrays.asList(BeaconConfiguration.getAuthMechanisms().split(",")))
+                                .numberOfMetadataSources(entityDescriptorRepository.getActiveEntityCount())
+                                .numberOfMetadataProviders(metadataResolverRepository.getActiveMetadataProviderCount())
+                                .numberOfFilters(filterRepository.getActiveFilterCount())
+                                .dailyLogins(userService.getDailyLoginCount())
+                                .numberOfGroups((int) groupsRepository.count())
+                                .numberOfRoles((int) roleRepository.count())
+                                .build();
+        return detail;
     }
 }
