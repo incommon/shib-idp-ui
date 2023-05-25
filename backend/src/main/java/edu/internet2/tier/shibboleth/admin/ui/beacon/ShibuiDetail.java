@@ -1,21 +1,19 @@
 package edu.internet2.tier.shibboleth.admin.ui.beacon;
 
+import lombok.Builder;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
+@Builder
 public class ShibuiDetail {
-
-
-    //    "shibui": {
-    //        "authMechanisms": [
-    //            "pac4j-saml"
-    //        ],
-    //        "numberOfMetadataSources": 25,
-    //        "numberOfMetadataProviders": 3,
-    //        "numberOfFilters": 0,
-    //        "dailyLogins": 12,
-    //        "numberOfGroups": 15,
-    //        "numberOfRoles": 5,
-    //        "installationID": "4813c762-4a90-40a2-9c01-81bf67647da4"
-    //    }
+    private List<String> authMechanisms;
+    private int numberOfMetadataSources;
+    private int numberOfMetadataProviders;
+    private int numberOfFilters;
+    private int dailyLogins;
+    private int numberOfGroups;
+    private int numberOfRoles;
+    private String installationID;
 }
