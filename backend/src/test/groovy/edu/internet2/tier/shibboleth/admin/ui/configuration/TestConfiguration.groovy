@@ -24,6 +24,14 @@ import org.opensaml.saml.metadata.resolver.impl.ResourceBackedMetadataResolver
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.actuate.endpoint.annotation.Selector
+import org.springframework.boot.actuate.health.DefaultHealthContributorRegistry
+import org.springframework.boot.actuate.health.Health
+import org.springframework.boot.actuate.health.HealthComponent
+import org.springframework.boot.actuate.health.HealthEndpoint
+import org.springframework.boot.actuate.health.HealthEndpointGroup
+import org.springframework.boot.actuate.health.HealthEndpointGroups
+import org.springframework.boot.actuate.health.Status
 import org.springframework.boot.actuate.info.InfoContributor
 import org.springframework.boot.actuate.info.InfoEndpoint
 import org.springframework.boot.SpringBootConfiguration
@@ -140,5 +148,21 @@ class TestConfiguration {
     @Bean
     public InfoEndpoint getInfoEndpoint() {
         return new InfoEndpoint(new ArrayList<InfoContributor>());
+    }
+
+    @Bean
+    public HealthEndpoint getHealthEndpoint() {
+        return new HealthEndpoint(new DefaultHealthContributorRegistry(), new HealthEndpointGroups() {
+            @Override HealthEndpointGroup getPrimary() { return null }
+
+            @Override Set<String> getNames() { return null }
+
+            @Override HealthEndpointGroup get(String name) { return null }
+        }) {
+            @Override
+            HealthComponent healthForPath(@Selector(match = Selector.Match.ALL_REMAINING) String... path) {
+                return new Health(new Status(""), new HashMap<String, Object>());
+            }
+        }
     }
 }

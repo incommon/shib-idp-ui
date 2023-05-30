@@ -28,5 +28,6 @@ public class ShibuiSAML2Authenticator extends SAML2Authenticator {
         CommonProfile profile = (CommonProfile) credentials.getUserProfile();
         profile.setRoles(userService.getUserRoles(profile.getUsername()));
         credentials.setUserProfile(profile);
+        userService.updateLoginRecord(profile.getUsername());
     }
 }
