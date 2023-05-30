@@ -251,21 +251,27 @@ public class UserService {
     }
 
     /**
-     * Ensure there exists a login record for this username and today's date
+     * Ensure there exists a login record for this username and current time
      * @param username
      */
     public void updateLoginRecord(String username) {
-        Date current = new Date();
-        String formattedDate = DATE_FORMAT.format(current);
-
-        if (userLoginRecordRepository.findByUsernameAndLogin(username,formattedDate).isEmpty()) {
-            UserLoginRecord ulr = new UserLoginRecord(username, current, formattedDate);
-            userLoginRecordRepository.saveAndFlush(ulr);
-        }
+        UserLoginRecord ulr = new UserLoginRecord(username);
+        userLoginRecordRepository.saveAndFlush(ulr);
     }
 
+    /**
+     * @return count of all logins in the last 24 hours
+     */
     public int getDailyLoginCount() {
         Date since = DateUtils.addDays(new Date(), -1);
         return userLoginRecordRepository.countLoginsSince(since);
+    }
+
+    /**
+     * @return count of unique users logged in during the last 24 hours
+     */
+    public int getDailyUniqueUserLogins() {
+        Date since = DateUtils.addDays(new Date(), -1);
+        return userLoginRecordRepository.countUniqueUserLoginsSince(since);
     }
 }

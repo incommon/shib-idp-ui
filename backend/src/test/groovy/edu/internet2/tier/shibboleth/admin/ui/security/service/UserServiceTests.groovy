@@ -171,47 +171,51 @@ class UserServiceTests extends AbstractBaseDataJpaTest {
 
     def "when user login - ensure record is created"() {
         given:
-        SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd-MM-yyyy")
-
-        Date current = new Date();
-        String formattedDate = DATE_FORMAT.format(current)
-        UserLoginRecord ulr = new UserLoginRecord("username", current, formattedDate)
+        def sinceDate = DateUtils.addDays(new Date(), -1);
+        UserLoginRecord ulr = new UserLoginRecord("username")
 
         expect:
-        userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isEmpty()
+        userLoginRecordRepository.findTopByUsername("username").isEmpty()
         userLoginRecordRepository.count() == 0
 
         when:
         userService.updateLoginRecord("username")
 
         then:
-        userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isPresent()
+        userLoginRecordRepository.findTopByUsername("username").isPresent()
         userLoginRecordRepository.count() == 1
+        userLoginRecordRepository.countLoginsSince(sinceDate) == 1
+        userLoginRecordRepository.countUniqueUserLoginsSince(sinceDate) == 1
 
-        when: 'try adding again should not change result'
+        when: 'repeat login change results appropriately'
         userService.updateLoginRecord("username")
 
         then:
-        userLoginRecordRepository.findByUsernameAndLogin("username", formattedDate).isPresent()
-        userLoginRecordRepository.count() == 1
-        userService.getDailyLoginCount() == 1
+        userLoginRecordRepository.findTopByUsername("username").isPresent()
+        userLoginRecordRepository.count() == 2
+        userLoginRecordRepository.countLoginsSince(sinceDate) == 2
+        userLoginRecordRepository.countUniqueUserLoginsSince(sinceDate) == 1
 
-        when:
+        when: 'new login'
         userService.updateLoginRecord("username2")
 
         then:
-        userLoginRecordRepository.findByUsernameAndLogin("username2", formattedDate).isPresent()
-        userLoginRecordRepository.count() == 2
-        userService.getDailyLoginCount() == 2
+        userLoginRecordRepository.findTopByUsername("username2").isPresent()
+        userLoginRecordRepository.count() == 3
+        userLoginRecordRepository.countLoginsSince(sinceDate) == 3
+        userLoginRecordRepository.countUniqueUserLoginsSince(sinceDate) == 2
 
         when: 'older logins in db, should be same counts'
         Date older = DateUtils.addDays(new Date(), -3)
-        String formattedDate2 = DATE_FORMAT.format(older)
-        UserLoginRecord ulr2 = new UserLoginRecord("username", older, formattedDate2)
+        UserLoginRecord ulr2 = new UserLoginRecord("username").with {
+            it.loginDate = older
+            it
+        }
         userLoginRecordRepository.save(ulr2)
 
         then:
-        userLoginRecordRepository.count() == 3
-        userService.getDailyLoginCount() == 2
+        userLoginRecordRepository.count() == 4
+        userLoginRecordRepository.countLoginsSince(sinceDate) == 3
+        userLoginRecordRepository.countUniqueUserLoginsSince(sinceDate) == 2
     }
 }

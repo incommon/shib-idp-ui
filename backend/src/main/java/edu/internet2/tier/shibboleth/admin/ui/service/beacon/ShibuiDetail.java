@@ -14,6 +14,7 @@ public class ShibuiDetail {
     private int numberOfMetadataProviders;
     private int numberOfFilters;
     private int dailyLogins;
+    private int dailyUniqueUserLogins;
     private int numberOfGroups;
     private int numberOfRoles;
     private String installationID;

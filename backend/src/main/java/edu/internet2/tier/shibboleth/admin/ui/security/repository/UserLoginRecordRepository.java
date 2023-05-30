@@ -9,8 +9,11 @@ import java.util.Date;
 import java.util.Optional;
 
 public interface UserLoginRecordRepository extends JpaRepository<UserLoginRecord, Long> {
-    Optional<UserLoginRecord> findByUsernameAndLogin(String username, String formattedDate);
+    Optional<UserLoginRecord> findTopByUsername(String username);
 
     @Query(value = "SELECT count(*) FROM UserLoginRecord ulr WHERE ulr.loginDate >= :sinceDate")
     int countLoginsSince(@Param("sinceDate") Date sinceDate);
+
+    @Query(value = "SELECT count(DISTINCT ulr.username) FROM UserLoginRecord ulr WHERE ulr.loginDate >= :sinceDate")
+    int countUniqueUserLoginsSince(@Param("sinceDate") Date sinceDate);
 }

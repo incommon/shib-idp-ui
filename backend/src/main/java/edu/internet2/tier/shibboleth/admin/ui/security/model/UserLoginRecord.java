@@ -11,7 +11,6 @@ import java.util.Date;
 
 @Data
 @Entity
-@Table(uniqueConstraints = { @UniqueConstraint(columnNames = { "username", "login" }) })
 public class UserLoginRecord {
     @Id
     @GeneratedValue
@@ -19,16 +18,13 @@ public class UserLoginRecord {
 
     private String username;
 
-    private String login;
-
     private Date loginDate;
 
     public UserLoginRecord() {
     }
 
-    public UserLoginRecord(String username, Date loginDate, String formattedDate) {
+    public UserLoginRecord(String username) {
         this.username = username;
-        this.login = formattedDate;
-        this.loginDate = loginDate;
+        this.loginDate = new Date();
     }
 }

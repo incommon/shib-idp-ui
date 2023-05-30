@@ -76,6 +76,7 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
                                 .numberOfMetadataProviders(metadataResolverRepository.getActiveMetadataProviderCount())
                                 .numberOfFilters(filterRepository.getActiveFilterCount())
                                 .dailyLogins(userService.getDailyLoginCount())
+                                .dailyUniqueUserLogins(userService.getDailyUniqueUserLogins())
                                 .numberOfGroups((int) groupsRepository.count())
                                 .numberOfRoles((int) roleRepository.count())
                                 .db(this.db)

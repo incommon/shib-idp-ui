@@ -3,7 +3,7 @@ server:
   forward-headers-strategy: NATIVE
 spring:
   profiles:
-    include:
+    include: dev
 shibui:
   user-bootstrap-resource: file:/conf/users.csv
   roles: ROLE_ADMIN,ROLE_NONE,ROLE_USER,ROLE_ENABLE,ROLE_PONY
