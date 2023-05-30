@@ -2,8 +2,8 @@ package edu.internet2.tier.shibboleth.admin.ui.service;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.internet2.tier.shibboleth.admin.ui.beacon.BeaconDetail;
-import edu.internet2.tier.shibboleth.admin.ui.beacon.ShibuiDetail;
+import edu.internet2.tier.shibboleth.admin.ui.service.beacon.BeaconDetail;
+import edu.internet2.tier.shibboleth.admin.ui.service.beacon.ShibuiDetail;
 import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconConfigurationRepository;
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository;
@@ -14,9 +14,11 @@ import edu.internet2.tier.shibboleth.admin.ui.security.repository.RoleRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.boot.actuate.health.HealthEndpoint;
 import org.springframework.boot.actuate.info.InfoEndpoint;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 
 public class BeaconDataServiceImpl implements IBeaconDataService {
@@ -24,6 +26,7 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
     private String productName;
     private String tierVersion;
     private String version;
+    private String db;
 
     private EntityDescriptorRepository entityDescriptorRepository;
     private MetadataResolverRepository metadataResolverRepository;
@@ -35,12 +38,15 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
 
     public BeaconDataServiceImpl(String productName, InfoEndpoint info, String tierVersion, EntityDescriptorRepository entityDescriptorRepository,
                                  MetadataResolverRepository metadataResolverRepository, FilterRepository filterRepository, GroupsRepository groupsRepository,
-                                 RoleRepository roleRepository, BeaconConfigurationRepository beaconConfigurationRepository, UserService userService) {
+                                 RoleRepository roleRepository, BeaconConfigurationRepository beaconConfigurationRepository, UserService userService,
+                                 HealthEndpoint health) {
         mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL); // skip any null values
 
         this.productName = productName;
         this.version = info.info().get("build") == null ? "unknown" : ((Map)info.info().get("build")).get("version").toString();
+        this.db = StringUtils.substringBetween(health.healthForPath("db").toString(), "database=", ",");
+
         this.tierVersion = StringUtils.isBlank(tierVersion) ? "NA" : tierVersion;
 
         this.entityDescriptorRepository = entityDescriptorRepository;
@@ -72,6 +78,7 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
                                 .dailyLogins(userService.getDailyLoginCount())
                                 .numberOfGroups((int) groupsRepository.count())
                                 .numberOfRoles((int) roleRepository.count())
+                                .db(this.db)
                                 .build();
         return detail;
     }
