@@ -1,4 +1,4 @@
-package edu.internet2.tier.shibboleth.admin.ui.beacon;
+package edu.internet2.tier.shibboleth.admin.ui.service.beacon;
 
 import lombok.Builder;
 import lombok.Data;
@@ -9,6 +9,7 @@ import java.util.List;
 @Builder
 public class ShibuiDetail {
     private List<String> authMechanisms;
+    private String db;
     private int numberOfMetadataSources;
     private int numberOfMetadataProviders;
     private int numberOfFilters;

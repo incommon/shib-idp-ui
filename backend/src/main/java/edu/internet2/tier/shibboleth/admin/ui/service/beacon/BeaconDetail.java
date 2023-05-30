@@ -1,4 +1,4 @@
-package edu.internet2.tier.shibboleth.admin.ui.beacon;
+package edu.internet2.tier.shibboleth.admin.ui.service.beacon;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
