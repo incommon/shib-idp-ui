@@ -135,7 +135,6 @@ public class WebSecurityConfig {
                             .roles("ADMIN");
                 }
                 auth.userDetailsService(adminUserService(userService)).passwordEncoder(passwordEncoder);
-                auth.authenticationEventPublisher(new RecordLoginHandler(userService));
             }
 
             @Override
@@ -168,24 +167,5 @@ public class WebSecurityConfig {
                 web.httpFirewall(defaultFirewall());
             }
         };
-    }
-
-    class RecordLoginHandler implements AuthenticationEventPublisher {
-        private UserService userService;
-
-        public RecordLoginHandler(UserService userService) {
-            this.userService = userService;
-        }
-
-        @Override
-        public void publishAuthenticationSuccess(Authentication authentication) {
-            // do this in SimpleAuthenticationProvider in v2.0
-            userService.updateLoginRecord(authentication.getName());
-        }
-
-        @Override
-        public void publishAuthenticationFailure(AuthenticationException exception, Authentication authentication) {
-            // don't care about this
-        }
     }
 }
