@@ -135,6 +135,7 @@ public class AddNewUserFilter implements Filter {
                     if (user.getRole().equals(ROLE_NONE)) {
                         ((HttpServletResponse) response).sendRedirect("/unsecured/error.html");
                     } else {
+                        // User exists or has been created and has a role so we can continue on.
                         chain.doFilter(request, response); // else, user is in the system already, carry on
                     }
                 }

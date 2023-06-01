@@ -12,7 +12,7 @@ import spock.lang.Specification
 /**
  * @author Dmitriy Kopylenko
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["management.endpoints.web.exposure.include=info, health", "shibui.beacon.productName=shibuiProdName"])
 @ActiveProfiles("no-auth")
 class MetadataFiltersPositionOrderControllerIntegrationTests extends Specification {
 
