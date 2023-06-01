@@ -12,7 +12,6 @@ import edu.internet2.tier.shibboleth.admin.ui.service.ShibConfigurationService
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
-import org.springframework.web.client.RestTemplate
 import spock.lang.Subject
 
 import javax.persistence.EntityManager
@@ -46,7 +45,6 @@ class ShibPropertiesControllerTests  extends AbstractBaseDataJpaTest {
     ShibConfigurationService shibConfigurationService
 
     def defaultSetResourceId
-    def mockRestTemplate = Mock(RestTemplate)
     def mockMvc
 
     @Transactional

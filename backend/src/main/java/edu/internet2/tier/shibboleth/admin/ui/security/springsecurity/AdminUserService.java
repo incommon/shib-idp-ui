@@ -26,7 +26,6 @@ public class AdminUserService implements UserDetailsService {
     private final UserService userService;
 
     @Override
-    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userService
                 .findByUsername(username)
@@ -42,7 +41,6 @@ public class AdminUserService implements UserDetailsService {
             throw new UsernameNotFoundException(String.format("No roles are defined for user [%s]", username));
         }
 
-        userService.updateLoginRecord(username);
         return new org.springframework.security.core.userdetails.User(user.getUsername(), user.getPassword(), grantedAuthorities);
     }
 }

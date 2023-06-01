@@ -1,6 +1,7 @@
 package net.unicon.shibui.pac4j;
 
 import edu.internet2.tier.shibboleth.admin.ui.configuration.auto.EmailConfiguration;
+import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IRolesService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
@@ -39,6 +40,7 @@ public class WebSecurity {
     public WebSecurityConfigurerAdapter webSecurityConfigurerAdapter(final Config config, UserService userService,
                     IRolesService rolesService, Optional<EmailService> emailService,
                     Pac4jConfigurationProperties pac4jConfigurationProperties, IGroupService groupService) {
+        BeaconConfiguration.setAuthMechanisms("Pac4J - SAML2 provider");
         return new Pac4jWebSecurityConfigurerAdapter(config, userService, rolesService, emailService, groupService,
                         pac4jConfigurationProperties);
     }
