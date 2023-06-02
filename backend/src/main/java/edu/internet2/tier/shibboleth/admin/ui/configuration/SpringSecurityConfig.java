@@ -1,5 +1,6 @@
 package edu.internet2.tier.shibboleth.admin.ui.configuration;
 
+import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.security.DefaultAuditorAware;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User;
@@ -64,6 +65,10 @@ public class SpringSecurityConfig {
 
     @Autowired
     private UserService userService;
+
+    public SpringSecurityConfig() {
+        BeaconConfiguration.setAuthMechanisms("default");
+    }
 
     private UserDetailsService adminUserService() {
         if (defaultPassword != null && !"".equals(defaultPassword)) {
