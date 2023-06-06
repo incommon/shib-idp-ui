@@ -2,14 +2,14 @@ package edu.internet2.tier.shibboleth.admin.ui.configuration.postprocessors;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconConfigurationRepository;
+import jakarta.persistence.EntityExistsException;
+import jakarta.transaction.Transactional;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import javax.persistence.EntityExistsException;
-import javax.transaction.Transactional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 

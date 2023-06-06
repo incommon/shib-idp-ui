@@ -42,6 +42,8 @@ import org.springframework.data.domain.AuditorAware
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.JavaMailSenderImpl
 
+import java.time.Duration
+
 /**
  * NOT A TEST - this is configuration FOR tests
  */
@@ -158,7 +160,7 @@ class TestConfiguration {
             @Override Set<String> getNames() { return null }
 
             @Override HealthEndpointGroup get(String name) { return null }
-        }) {
+        }, Duration.ZERO.plusSeconds(1)) {
             @Override
             HealthComponent healthForPath(@Selector(match = Selector.Match.ALL_REMAINING) String... path) {
                 return new Health(new Status(""), new HashMap<String, Object>());
