@@ -16,13 +16,17 @@ import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
 import edu.internet2.tier.shibboleth.admin.ui.service.beacon.BeaconDetail;
 import edu.internet2.tier.shibboleth.admin.ui.service.beacon.ShibuiDetail;
 import lombok.SneakyThrows;
+import org.apache.commons.lang.time.DateUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.actuate.health.HealthEndpoint;
 import org.springframework.boot.actuate.info.InfoEndpoint;
-import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class BeaconDataServiceImpl implements IBeaconDataService {
     private ObjectMapper mapper;
@@ -66,8 +70,14 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
     @Override
     @SneakyThrows
     public String getBeaconData() {
-        BeaconDetail detail = new BeaconDetail().setTbProduct(productName).setTbProductVersion(version).setTbTIERRelease(tierVersion).setShibui(getShibuiDetailData());
+        BeaconDetail detail = new BeaconDetail().setTbProduct(productName).setTbProductVersion(version).setTbTIERRelease(tierVersion).setShibui(getShibuiDetailData()).setBeaconEvents(getBeaconEvents());
         return mapper.writeValueAsString(detail);
+    }
+
+    private Map<String, Long> getBeaconEvents() {
+        List<BeaconEvent> results = beaconEventRepository.getEventsSince(DateUtils.addDays(new Date(), -1));
+        Map<String, Long> counts = results.stream().collect(Collectors.groupingBy(e -> e.getEventName(), Collectors.counting()));
+        return counts;
     }
 
     @Override
