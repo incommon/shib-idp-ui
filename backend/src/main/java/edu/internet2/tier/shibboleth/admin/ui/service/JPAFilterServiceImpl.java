@@ -29,6 +29,9 @@ import java.util.Optional;
 @Service
 public class JPAFilterServiceImpl implements FilterService {
     @Autowired
+    IBeaconDataService beaconDataService;
+
+    @Autowired
     EntityDescriptorService entityDescriptorService;
     
     @Autowired

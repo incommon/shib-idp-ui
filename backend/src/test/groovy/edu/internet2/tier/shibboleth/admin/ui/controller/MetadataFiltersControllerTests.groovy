@@ -15,6 +15,7 @@ import edu.internet2.tier.shibboleth.admin.ui.opensaml.OpenSamlObjects
 import edu.internet2.tier.shibboleth.admin.ui.repository.FilterRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.FilterService
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverService
 import edu.internet2.tier.shibboleth.admin.ui.util.RandomGenerator
@@ -48,6 +49,9 @@ class MetadataFiltersControllerTests extends AbstractBaseDataJpaTest {
     AttributeUtility attributeUtility
 
     @Autowired
+    private IBeaconDataService beaconDataService
+
+    @Autowired
     CustomPropertiesConfiguration customPropertiesConfiguration
 
     @Autowired
@@ -77,6 +81,7 @@ class MetadataFiltersControllerTests extends AbstractBaseDataJpaTest {
         controller = new MetadataFiltersController (
                 repository: metadataResolverRepository,
                 filterRepository: metadataFilterRepository,
+                beaconDataService: beaconDataService,
                 groupService: groupService,
                 userService: userService,
                 metadataResolverService: new MetadataResolverService() {

@@ -10,6 +10,8 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.UIInfo;
 import edu.internet2.tier.shibboleth.admin.ui.domain.X509Data;
 import edu.internet2.tier.shibboleth.admin.ui.domain.XSBoolean;
 import edu.internet2.tier.shibboleth.admin.ui.domain.XSInteger;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEvent;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType;
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.AssertionConsumerServiceRepresentation;
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.ContactRepresentation;
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.EntityDescriptorRepresentation;
@@ -72,6 +74,9 @@ import static edu.internet2.tier.shibboleth.admin.util.ModelRepresentationConver
 @Slf4j
 @Service
 public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
+    @Autowired
+    private IBeaconDataService beaconDataService;
+
     @Autowired
     private EntityDescriptorRepository entityDescriptorRepository;
 
@@ -257,6 +262,10 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
         ownershipRepository.deleteEntriesForOwnedObject(ed);
         ownershipRepository.save(new Ownership(userService.getCurrentUserGroup(), ed));
 
+        if(ed.isServiceEnabled()) {
+            beaconDataService.addEntityDescEnabledEvent();
+        }
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_SOURCE_CREATED));
         return createRepresentationFromDescriptor(entityDescriptorRepository.save(ed));
     }
 
@@ -274,6 +283,7 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
             ed.setApproved(true);
         }
         EntityDescriptor savedEntity = entityDescriptorRepository.save(ed);
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_SOURCE_CREATED));
         return createRepresentationFromDescriptor(savedEntity);
     }
 
@@ -468,7 +478,7 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
         }
         ownershipRepository.deleteEntriesForOwnedObject(ed);
         entityDescriptorRepository.delete(ed);
-
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_SOURCE_REMOVED));
     }
 
     private EntityDescriptorProtocol determineEntityDescriptorProtocol(EntityDescriptor ed) {
@@ -640,6 +650,8 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
         }
 
         validateEntityIdAndACSUrls(edRep);
+        boolean updateEnablesEd = !existingEd.isServiceEnabled() && edRep.isServiceEnabled();
+
         updateDescriptorFromRepresentation(existingEd, edRep);
         existingEd = entityDescriptorRepository.save(existingEd);
         ownershipRepository.deleteEntriesForOwnedObject(existingEd);
@@ -647,6 +659,10 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
             public String getOwnerId() { return edRep.getIdOfOwner(); }
             public OwnerType getOwnerType() { return OwnerType.GROUP; }
         }, existingEd));
+        if (updateEnablesEd) {
+            beaconDataService.addEntityDescEnabledEvent();
+        }
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_SOURCE_MODIFIED));
         return createRepresentationFromDescriptor(existingEd);
     }
 
@@ -680,6 +696,7 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
         ed.setServiceEnabled(enabled);
         if (enabled == true) {
             ed.setApproved(true);
+            beaconDataService.addEntityDescEnabledEvent();
         }
         ed = entityDescriptorRepository.save(ed);
         return createRepresentationFromDescriptor(ed);
