@@ -1,12 +1,15 @@
 package edu.internet2.tier.shibboleth.admin.ui.controller;
 
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEvent;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType;
 import edu.internet2.tier.shibboleth.admin.ui.domain.exceptions.MetadataFileNotFoundException;
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.MetadataResolver;
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml.OpenSamlChainingMetadataResolver;
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.validator.MetadataResolverValidationService;
 import edu.internet2.tier.shibboleth.admin.ui.domain.versioning.Version;
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository;
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService;
 import edu.internet2.tier.shibboleth.admin.ui.service.IndexWriterService;
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverConverterService;
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverService;
@@ -52,27 +55,29 @@ import static edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.validator.
 @Slf4j
 @Tags(value = {@Tag(name = "metadata resolvers")})
 public class MetadataResolversController {
-
     @Autowired
-    MetadataResolverRepository resolverRepository;
-
-    @Autowired
-    MetadataResolverValidationService metadataResolverValidationService;
-
-    @Autowired
-    MetadataResolverService metadataResolverService;
-
-    @Autowired
-    MetadataResolversPositionOrderContainerService positionOrderContainerService;
-
-    @Autowired
-    IndexWriterService indexWriterService;
+    private IBeaconDataService beaconDataService;
 
     @Autowired
     org.opensaml.saml.metadata.resolver.MetadataResolver chainingMetadataResolver;
 
     @Autowired
+    IndexWriterService indexWriterService;
+
+    @Autowired
     MetadataResolverConverterService metadataResolverConverterService;
+
+    @Autowired
+    MetadataResolverService metadataResolverService;
+
+    @Autowired
+    MetadataResolverValidationService metadataResolverValidationService;
+
+    @Autowired
+    MetadataResolversPositionOrderContainerService positionOrderContainerService;
+
+    @Autowired
+    MetadataResolverRepository resolverRepository;
 
     @Autowired
     MetadataResolverVersionService versionService;
@@ -156,7 +161,7 @@ public class MetadataResolversController {
         MetadataResolver persistedResolver = resolverRepository.save(newResolver);
         positionOrderContainerService.appendPositionOrderForNew(persistedResolver);
         doResolverInitialization(persistedResolver);
-
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_PROVIDER_CREATED));
         return ResponseEntity.created(getResourceUriFor(persistedResolver)).body(persistedResolver);
     }
 
@@ -168,8 +173,7 @@ public class MetadataResolversController {
             return ResponseEntity.notFound().build();
         }
         if (existingResolver.getVersion() != updatedResolver.getVersion()) {
-            log.info("Metadata Resolver version conflict. Latest resolver in database version: {}. Resolver version sent from UI: {}",
-                    existingResolver.getVersion(), updatedResolver.getVersion());
+            log.info("Metadata Resolver version conflict. Latest resolver in database version: {}. Resolver version sent from UI: {}", existingResolver.getVersion(), updatedResolver.getVersion());
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
 
@@ -182,6 +186,7 @@ public class MetadataResolversController {
         MetadataResolver persistedResolver = resolverRepository.save(updatedResolver);
         doResolverInitialization(persistedResolver);
 
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_PROVIDER_MODIFIED));
         return ResponseEntity.ok(resolverRepository.findByResourceId(resourceId));
     }
 

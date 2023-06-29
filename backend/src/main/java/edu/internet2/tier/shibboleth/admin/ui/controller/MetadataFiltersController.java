@@ -1,5 +1,7 @@
 package edu.internet2.tier.shibboleth.admin.ui.controller;
 
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEvent;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType;
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilter;
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilterTarget;
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.ITargetable;
@@ -9,6 +11,7 @@ import edu.internet2.tier.shibboleth.admin.ui.repository.FilterRepository;
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService;
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
@@ -51,6 +54,9 @@ public class MetadataFiltersController {
     private static final Supplier<HttpClientErrorException> HTTP_404_CLIENT_ERROR_EXCEPTION = () -> new HttpClientErrorException(NOT_FOUND);
 
     @Autowired
+    private IBeaconDataService beaconDataService;
+
+    @Autowired
     org.opensaml.saml.metadata.resolver.MetadataResolver chainingMetadataResolver;
 
     @Autowired
@@ -82,6 +88,7 @@ public class MetadataFiltersController {
         reloadFiltersAndHandleScriptException(persistedMr.getResourceId());
 
         MetadataFilter persistedFilter = newlyPersistedFilter(persistedMr.getMetadataFilters().stream(), newFilter.getResourceId());
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_FILTER_CREATED));
         return ResponseEntity.created(getResourceUriFor(persistedMr, newFilter.getResourceId())).body(persistedFilter);
     }
 
@@ -110,6 +117,7 @@ public class MetadataFiltersController {
         //TODO: do we need to reload filters here?!?
         //metadataResolverService.reloadFilters(persistedMr.getName());
 
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_FILTER_REMOVED));
         return ResponseEntity.noContent().build();
     }
 
@@ -189,8 +197,7 @@ public class MetadataFiltersController {
 
     @PutMapping("/Filters/{resourceId}")
     @Transactional
-    public ResponseEntity<?> update(@PathVariable String metadataResolverId, @PathVariable String resourceId, @RequestBody MetadataFilter updatedFilter)
-                    throws ScriptException {
+    public ResponseEntity<?> update(@PathVariable String metadataResolverId, @PathVariable String resourceId, @RequestBody MetadataFilter updatedFilter) throws ScriptException {
         MetadataResolver metadataResolver = findResolverOrThrowHttp404(metadataResolverId);
 
         //Now we operate directly on the filter attached to MetadataResolver,
@@ -228,6 +235,7 @@ public class MetadataFiltersController {
 
         // TODO: do we need to reload filters here? We shouldnt throw a script exception here now - we check above...
         reloadFiltersAndHandleScriptException(metadataResolver.getResourceId());
+        beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_FILTER_MODIFIED));
         return ResponseEntity.ok().body(persistedFilter);
     }
 

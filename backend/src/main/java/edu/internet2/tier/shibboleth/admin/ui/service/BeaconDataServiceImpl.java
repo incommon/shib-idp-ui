@@ -2,23 +2,26 @@ package edu.internet2.tier.shibboleth.admin.ui.service;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.internet2.tier.shibboleth.admin.ui.service.beacon.BeaconDetail;
-import edu.internet2.tier.shibboleth.admin.ui.service.beacon.ShibuiDetail;
 import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEvent;
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType;
 import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconConfigurationRepository;
+import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconEventRepository;
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository;
 import edu.internet2.tier.shibboleth.admin.ui.repository.FilterRepository;
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.GroupsRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.RoleRepository;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
+import edu.internet2.tier.shibboleth.admin.ui.service.beacon.BeaconDetail;
+import edu.internet2.tier.shibboleth.admin.ui.service.beacon.ShibuiDetail;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.actuate.health.HealthEndpoint;
 import org.springframework.boot.actuate.info.InfoEndpoint;
+import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 
 public class BeaconDataServiceImpl implements IBeaconDataService {
@@ -35,11 +38,12 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
     private RoleRepository roleRepository;
     private BeaconConfigurationRepository beaconConfigurationRepository;
     private UserService userService;
+    private BeaconEventRepository beaconEventRepository;
 
     public BeaconDataServiceImpl(String productName, InfoEndpoint info, String tierVersion, EntityDescriptorRepository entityDescriptorRepository,
                                  MetadataResolverRepository metadataResolverRepository, FilterRepository filterRepository, GroupsRepository groupsRepository,
                                  RoleRepository roleRepository, BeaconConfigurationRepository beaconConfigurationRepository, UserService userService,
-                                 HealthEndpoint health) {
+                                 HealthEndpoint health, BeaconEventRepository beaconEventRepository) {
         mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL); // skip any null values
 
@@ -56,14 +60,24 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
         this.roleRepository = roleRepository;
         this.beaconConfigurationRepository = beaconConfigurationRepository;
         this.userService = userService;
+        this.beaconEventRepository = beaconEventRepository;
     }
 
     @Override
     @SneakyThrows
     public String getBeaconData() {
         BeaconDetail detail = new BeaconDetail().setTbProduct(productName).setTbProductVersion(version).setTbTIERRelease(tierVersion).setShibui(getShibuiDetailData());
-
         return mapper.writeValueAsString(detail);
+    }
+
+    @Override
+    public void addBeaconEvent(BeaconEvent event) {
+        beaconEventRepository.save(event);
+    }
+
+    @Override
+    public void addEntityDescEnabledEvent() {
+        addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_SOURCE_ENABLED));
     }
 
     private ShibuiDetail getShibuiDetailData() {
