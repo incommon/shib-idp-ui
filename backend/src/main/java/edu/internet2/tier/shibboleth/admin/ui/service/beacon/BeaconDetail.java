@@ -1,7 +1,11 @@
 package edu.internet2.tier.shibboleth.admin.ui.service.beacon;
 
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEvent;
 import lombok.Data;
 import lombok.experimental.Accessors;
+
+import java.util.List;
+import java.util.Map;
 
 @Data
 @Accessors(chain = true)
@@ -16,4 +20,6 @@ public class BeaconDetail {
     private String tbMaintainer = "Unicon";
 
     private ShibuiDetail shibui;
+
+    private Map<String, Long> beaconEvents;
 }
