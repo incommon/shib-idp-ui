@@ -23,7 +23,6 @@ import org.springframework.boot.actuate.info.InfoEndpoint;
 
 import java.util.Arrays;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -74,7 +73,8 @@ public class BeaconDataServiceImpl implements IBeaconDataService {
         return mapper.writeValueAsString(detail);
     }
 
-    private Map<String, Long> getBeaconEvents() {
+    @Override
+    public Map<String, Long> getBeaconEvents() {
         List<BeaconEvent> results = beaconEventRepository.getEventsSince(DateUtils.addDays(new Date(), -1));
         Map<String, Long> counts = results.stream().collect(Collectors.groupingBy(e -> e.getEventName(), Collectors.counting()));
         return counts;

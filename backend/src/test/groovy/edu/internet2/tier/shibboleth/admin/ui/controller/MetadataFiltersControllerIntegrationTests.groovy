@@ -5,17 +5,16 @@ import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
 import edu.internet2.tier.shibboleth.admin.ui.configuration.CustomPropertiesConfiguration
-import edu.internet2.tier.shibboleth.admin.ui.configuration.EntitiesVersioningConfiguration
-import edu.internet2.tier.shibboleth.admin.ui.configuration.MetadataResolverValidationConfiguration
-import edu.internet2.tier.shibboleth.admin.ui.configuration.PlaceholderResolverComponentsConfiguration
-import edu.internet2.tier.shibboleth.admin.ui.configuration.TestMetadataResolverControllerConfiguration
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilter
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilterTarget
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml.OpenSamlChainingMetadataResolver
+import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconEventRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.FilterRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverConverterService
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverService
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
@@ -31,26 +30,13 @@ import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Profile
-import org.springframework.http.HttpEntity
-import org.springframework.http.HttpHeaders
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.EnableTransactionManagement
 import spock.lang.Subject
-import spock.util.matcher.HamcrestMatchers
 
-import javax.script.ScriptException
 import java.lang.reflect.UndeclaredThrowableException
 
 import static edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilterTarget.EntityAttributesFilterTargetType.CONDITION_SCRIPT
-import static org.springframework.http.MediaType.APPLICATION_JSON
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 @Import([PlaceholderResolverComponentsConfiguration.class, EntitiesVersioningConfiguration.class, TestMetadataResolverControllerConfiguration.class,
          MetadataResolverValidationConfiguration.class, MFCILocalConfig.class])
@@ -82,6 +68,12 @@ class MetadataFiltersControllerIntegrationTests extends AbstractBaseDataJpaTest 
     MetadataResolverRepository metadataResolverRepository
 
     @Autowired
+    private IBeaconDataService beaconDataService
+
+    @Autowired
+    private BeaconEventRepository beaconEventRepository
+
+    @Autowired
     ObjectMapper mapper
 
     JsonSlurper jsonSlurper = new JsonSlurper()
@@ -93,6 +85,15 @@ class MetadataFiltersControllerIntegrationTests extends AbstractBaseDataJpaTest 
     def setup() {
         mockMvcMetaResolverFilterController = MockMvcBuilders.standaloneSetup(controller).build()
         mockMvcMetadataResolverController = MockMvcBuilders.standaloneSetup(metadataResolverController).setMessageConverters(new MappingJackson2HttpMessageConverter(mapper)).build()
+        generator = new TestObjectGenerator(attributeUtility, customPropertiesConfiguration)
+        mapper = new ObjectMapper()
+        mapper.enable(SerializationFeature.INDENT_OUTPUT)
+        mapper.registerModule(new JavaTimeModule())
+    }
+
+    def cleanup() {
+        metadataResolverRepository.deleteAll()
+        beaconEventRepository.deleteAll()
     }
 
     @WithMockAdmin
@@ -115,6 +116,8 @@ class MetadataFiltersControllerIntegrationTests extends AbstractBaseDataJpaTest 
 
         then:
         updatedResultFromPUT.andExpect(status().isOk())
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_MODIFIED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -153,6 +156,8 @@ class MetadataFiltersControllerIntegrationTests extends AbstractBaseDataJpaTest 
 
         then:
         updatedResultFromPUT.andExpect(status().isOk())
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_MODIFIED.name()).longValue() == 1
 
         when: 'Update the script filter with bad script does not persist'
         def filterToUpdate = jsonSlurper.parseText(getResultBody(updatedResultFromPUT))
@@ -288,6 +293,9 @@ class MetadataFiltersControllerIntegrationTests extends AbstractBaseDataJpaTest 
             it
         }
 
+        expect:
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_CREATED.name()) == null
+
         when:
         def jsonBody = mapper.writeValueAsString(filter)
 
@@ -308,6 +316,8 @@ class MetadataFiltersControllerIntegrationTests extends AbstractBaseDataJpaTest 
         then:
         resolverResult.andExpect(status().isOk())
         resolverResult.andExpect(jsonPath("\$.metadataFilters").isEmpty())
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_CREATED.name()) == null
     }
 
     @TestConfiguration

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
 import edu.internet2.tier.shibboleth.admin.ui.configuration.JsonSchemaComponentsConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.domain.EntityDescriptor
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.AssertionConsumerServiceRepresentation
 import edu.internet2.tier.shibboleth.admin.ui.domain.frontend.EntityDescriptorRepresentation
 import edu.internet2.tier.shibboleth.admin.ui.exception.ForbiddenException
@@ -21,6 +22,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Role
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityDescriptorVersionService
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityService
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityDescriptorServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.util.RandomGenerator
 import edu.internet2.tier.shibboleth.admin.ui.util.TestHelpers
@@ -40,6 +42,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultHandlers
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
+import org.springframework.web.util.NestedServletException
 import spock.lang.Subject
 
 import java.nio.charset.StandardCharsets
@@ -58,6 +61,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @Import([JsonSchemaComponentsConfiguration.class, EDCConfig.class])
 class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
+    @Autowired
+    private IBeaconDataService service
+
     @Autowired
     EntityDescriptorSchemaValidatingControllerAdvice controllerAdvice
 
@@ -281,6 +287,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         } catch (ServletException expected) {
             expected.getCause() instanceof InvalidPatternMatchException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()) == null
     }
 
     @WithMockUser(value = "someUser", roles = ["USER"])
@@ -311,6 +319,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
                 .andExpect(jsonPath("\$.serviceEnabled").value(false))
                 .andExpect(jsonPath("\$.idOfOwner").value("testingGroupBBB"))
 
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
+
         when: "ACS url is bad"
         expectedEntityId = 'https://shib.org/blah/blah/again'
         edRep = new EntityDescriptorRepresentation()
@@ -333,6 +343,9 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         } catch (ServletException expected) {
             expected.getCause() instanceof InvalidPatternMatchException
         }
+
+        // Still just the one
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -364,6 +377,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
               .andExpect(jsonPath("\$.entityId").value("https://shib"))
               .andExpect(jsonPath("\$.serviceEnabled").value(true))
               .andExpect(jsonPath("\$.idOfOwner").value("admingroup"))
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
     }
 
     @WithMockUser(value = "someUser", roles = ["USER"])
@@ -384,6 +399,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ForbiddenException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_ENABLED.name()) == null
     }
 
     @WithMockAdmin
@@ -424,6 +441,9 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ObjectIdExistsException
         }
+
+        // because we created the test objects directly in the repository, there should be no beacon records
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()) == null
     }
 
     @WithMockAdmin
@@ -614,12 +634,15 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
               .andExpect(jsonPath("\$.assertionConsumerServices[0].makeDefault").value(false))
               .andExpect(jsonPath("\$.assertionConsumerServices[0].locationUrl").value("https://test.scaldingspoon.org/test1/acs"))
 
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
+
         try {
             mockMvc.perform(post("/api/EntityDescriptor").contentType(APPLICATION_XML).content(postedBody).param("spName", spName))
         }
         catch (Exception e) {
             e instanceof ObjectIdExistsException
         }
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -659,6 +682,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ObjectIdExistsException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()) == null
     }
 
     @WithMockAdmin
@@ -685,6 +710,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
               .andExpect(jsonPath("\$.serviceEnabled").value(false))
               .andExpect(jsonPath("\$.idOfOwner").value("admingroup"))
               .andExpect(jsonPath("\$.serviceProviderName").value("newName"))
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_MODIFIED.name()).longValue() == 1
     }
 
     @WithMockUser(value = "someUser", roles = ["USER"])
@@ -710,6 +737,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ForbiddenException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_MODIFIED.name()) == null
     }
 
     @WithMockUser(value = "someUser", roles = ["USER"])
@@ -735,6 +764,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ForbiddenException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_MODIFIED.name()) == null
     }
 
     @WithMockAdmin
@@ -758,6 +789,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ConcurrentModificationException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_MODIFIED.name()) == null
     }
 
     @WithMockAdmin
@@ -796,6 +829,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
               .andExpect(jsonPath(shortNameToOAuth + "defaultAcrValues").isArray())
               .andExpect(jsonPath(shortNameToOAuth + "attributes.requireAuthTime").value(Boolean.FALSE))
               .andExpect(jsonPath(shortNameToOAuth + "attributes.defaultMaxAge").value(Integer.valueOf(0)))
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -852,6 +887,8 @@ class EntityDescriptorControllerTests extends AbstractBaseDataJpaTest {
                 .andExpect(jsonPath(shortNameToOAuth + "defaultAcrValues").isArray())
                 .andExpect(jsonPath(shortNameToOAuth + "attributes.requireAuthTime").value(Boolean.FALSE))
                 .andExpect(jsonPath(shortNameToOAuth + "attributes.defaultMaxAge").value(Integer.valueOf(0)))
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_CREATED.name()).longValue() == 1
     }
 
     @SneakyThrows
