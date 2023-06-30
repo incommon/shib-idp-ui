@@ -4,10 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import edu.internet2.tier.shibboleth.admin.ui.configuration.CustomPropertiesConfiguration
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilter
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilterTarget
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml.OpenSamlChainingMetadataResolver
+import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconEventRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverConverterService
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.util.AttributeUtility
@@ -55,6 +58,12 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
     @Autowired
     MetadataResolver chainingMetadataResolver
 
+    @Autowired
+    private IBeaconDataService beaconDataService
+
+    @Autowired
+    private BeaconEventRepository beaconEventRepository
+
     ObjectMapper mapper
     TestObjectGenerator generator
 
@@ -71,6 +80,7 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
 
     def cleanup() {
         metadataResolverRepository.deleteAll()
+        beaconEventRepository.deleteAll()
     }
 
     def "PUT EntityAttributesFilter"() {
@@ -94,7 +104,9 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
                 createRequestHttpEntityFor { JsonOutput.toJson(existingFilterMap) }, String)
 
         then:
-         updatedResultFromPUT.statusCode.value() == 200
+        updatedResultFromPUT.statusCode.value() == 200
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_MODIFIED.name()).longValue() == 1
     }
 
     def "PUT EntityAttributesFilter and update it"() {
@@ -120,6 +132,7 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
 
         then:
         updatedResultFromPUT.statusCode.value() == 200
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_MODIFIED.name()).longValue() == 1
     }
 
     def "DELETE Filter"() {
@@ -215,6 +228,7 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
     }
 
     def "EntityAttributesFilter with invalid script does not result in persisting that filter"() {
+        given:
         def resolver = generator.buildRandomMetadataResolverOfType('FileBacked')
         def resolverResourceId = resolver.resourceId
         metadataResolverRepository.save(resolver)
@@ -233,6 +247,9 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
             it
         }
 
+        expect:
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_CREATED.name()) == null
+
         when:
         def result = restTemplate.postForEntity("$BASE_URI/$resolverResourceId/Filters", filter, String)
 
@@ -244,6 +261,7 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
 
         then:
         result.body.metadataFilters.size == 0
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_CREATED.name()) == null
     }
 
     private HttpEntity<String> createRequestHttpEntityFor(Closure jsonBodySupplier) {
