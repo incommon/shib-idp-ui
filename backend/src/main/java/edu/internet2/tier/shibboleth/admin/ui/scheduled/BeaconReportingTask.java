@@ -36,16 +36,18 @@ public class BeaconReportingTask {
     public void sendBeaconData() {
         endpointUrls.forEach(url -> {
             try {
+                String dataOutput = dataService.getBeaconData();
                 HttpURLConnection con = (HttpURLConnection) url.openConnection();
                 con.setRequestMethod("POST");
                 con.setRequestProperty("Content-Type", "application/json; utf-8");
                 con.setRequestProperty("Accept", "application/json");
                 con.setDoOutput(true);
                 try (OutputStream os = con.getOutputStream()) {
-                    byte[] input = dataService.getBeaconData().getBytes(StandardCharsets.UTF_8);
+                    byte[] input = dataOutput.getBytes(StandardCharsets.UTF_8);
                     os.write(input, 0, input.length);
                 }
                 log.info("TIER Beacon data sent to {} with response code: {}", url, con.getResponseCode());
+                log.debug("TIER Beacon data load: {}", dataOutput);
             }
             catch (IOException e) {
                 e.printStackTrace();
