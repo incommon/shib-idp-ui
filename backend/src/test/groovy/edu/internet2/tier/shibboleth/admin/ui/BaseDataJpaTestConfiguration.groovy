@@ -156,7 +156,7 @@ class BaseDataJpaTestConfiguration {
 
     @Bean
     HealthEndpoint getHealthEndpoint() {
-        return new HealthEndpoint(new DefaultHealthContributorRegistry(), new HealthEndpointGroups() {} {
+        return new HealthEndpoint(new DefaultHealthContributorRegistry(), new HealthEndpointGroups() {
             @Override HealthEndpointGroup getPrimary() { return null }
 
             @Override Set<String> getNames() { return null }
