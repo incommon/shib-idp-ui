@@ -52,6 +52,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
 
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -162,7 +163,7 @@ class BaseDataJpaTestConfiguration {
             @Override Set<String> getNames() { return null }
 
             @Override HealthEndpointGroup get(String name) { return null }
-        }) {
+        }, Duration.ZERO) {
             @Override
             HealthComponent healthForPath(@Selector(match = Selector.Match.ALL_REMAINING) String... path) {
                 return new Health(new Status(""), new HashMap<String, Object>());
