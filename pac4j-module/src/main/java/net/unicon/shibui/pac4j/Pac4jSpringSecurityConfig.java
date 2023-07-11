@@ -2,6 +2,7 @@ package net.unicon.shibui.pac4j;
 
 import edu.internet2.tier.shibboleth.admin.ui.configuration.EmailConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.configuration.SpringSecurityConfig;
+import edu.internet2.tier.shibboleth.admin.ui.domain.BeaconConfiguration;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IRolesService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
@@ -58,6 +59,7 @@ public class Pac4jSpringSecurityConfig {
         this.emailService = emailService;
         this.groupService = groupService;
         this.pac4jConfigurationProperties = pac4jConfigurationProperties;
+        BeaconConfiguration.setAuthMechanisms("Pac4J - SAML2 provider");
     }
 
     @Bean

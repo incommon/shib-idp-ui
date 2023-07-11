@@ -3,6 +3,7 @@ package edu.internet2.tier.shibboleth.admin.ui.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.actuate.health.HealthEndpoint;
 import org.springframework.boot.actuate.info.InfoEndpoint;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 
 @Controller
 public class RootUiViewController {
+    @Autowired HealthEndpoint healthEndpoint;
 
     @Autowired InfoEndpoint infoEndpoint;
 
@@ -45,5 +47,10 @@ public class RootUiViewController {
         try (OutputStream writer = response.getOutputStream()) {
             writer.write(content.getBytes());
         }
+    }
+
+    @GetMapping(value = "/health")
+    public ResponseEntity<?> getHealth() {
+        return ResponseEntity.ok(healthEndpoint.health());
     }
 }

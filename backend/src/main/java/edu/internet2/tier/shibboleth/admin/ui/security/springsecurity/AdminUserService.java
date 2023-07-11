@@ -28,7 +28,6 @@ public class AdminUserService implements UserDetailsService {
     private final UserService userService;
 
     @Override
-    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userService
                 .findByUsername(username)

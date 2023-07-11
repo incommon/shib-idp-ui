@@ -154,8 +154,6 @@ dependencies {
     runtimeOnly "com.microsoft.sqlserver:mssql-jdbc:${project.'sqlserverVersion'}"
     //Pacj4 sub-project
     runtimeOnly project(':pac4j-module')
-    //Beacon
-    runtimeOnly project(':beacon:spring')
     // runtime libraries for later java versions
     runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.1'  // com.sun.xml.bind package
 
