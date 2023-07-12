@@ -277,7 +277,7 @@ public class CoreShibUiConfiguration {
     }
 
     @Bean
-    public String getBeaconCronValue(BeaconConfigurationRepository repo, @Value("${shibui.beacon.cron}") String valueFromConfig)
+    public String getBeaconCronValue(BeaconConfigurationRepository repo, @Value("${shibui.beacon.send.cron:nodefault}") String valueFromConfig)
     {
         Optional<BeaconConfiguration> obc = repo.findById(1);
         BeaconConfiguration bc;

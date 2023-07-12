@@ -1,22 +1,18 @@
 package edu.internet2.tier.shibboleth.admin.ui.controller
 
-
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.util.AttributeUtility
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 import spock.lang.Specification
 
 /**
  * @author Dmitriy Kopylenko
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["management.endpoints.web.exposure.include=info, health", "shibui.beacon.productName=shibuiProdName", "shibui.beacon.cron=0 3 3 * * ?"])
-@Import([LocalConfig.class])
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["management.endpoints.web.exposure.include=info, health", "shibui.beacon.productName=shibuiProdName"])
 @ActiveProfiles("no-auth")
 class MetadataFiltersPositionOrderControllerIntegrationTests extends Specification {
 
@@ -148,13 +144,5 @@ class MetadataFiltersPositionOrderControllerIntegrationTests extends Specificati
 
     private static resourceUriFor(String resolverResourceId) {
         String.format(RESOURCE_URI, resolverResourceId)
-    }
-
-    @org.springframework.boot.test.context.TestConfiguration
-    private static class LocalConfig {
-        @Bean
-        public String getBeaconCronValue() {
-            return "0 3 3 * * ?";
-        }
     }
 }

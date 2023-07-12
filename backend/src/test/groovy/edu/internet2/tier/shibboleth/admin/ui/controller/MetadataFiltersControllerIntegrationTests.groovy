@@ -35,9 +35,7 @@ import static org.springframework.http.HttpMethod.PUT
 /**
  * @author Dmitriy Kopylenko
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["management.endpoints.web.exposure.include=info, health",
-                                                                                          "shibui.beacon.productName=shibuiProdName",
-                                                                                          "shibui.beacon.cron=0 3 3 * * ?"])
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["management.endpoints.web.exposure.include=info, health", "shibui.beacon.productName=shibuiProdName"])
 @ActiveProfiles(["no-auth", "mfci-test"])
 class MetadataFiltersControllerIntegrationTests extends Specification {
 

@@ -30,7 +30,8 @@
 #    installationID: [user-defined value]
 #    urls: http://collector.testbed.tier.internet2.edu:5001
 #    productName: ShibUI
-#    cron: 0 59 3 * * ?
+#    send:
+#      cron: 0 59 3 * * ?
 
 #  pac4j-enabled: true
 #  pac4j:
