@@ -36,7 +36,8 @@ import static org.springframework.http.HttpMethod.PUT
  * @author Dmitriy Kopylenko
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["management.endpoints.web.exposure.include=info, health",
-                                                                                          "shibui.beacon.productName=shibuiProdName"])
+                                                                                          "shibui.beacon.productName=shibuiProdName",
+                                                                                          "shibui.beacon.cron=0 3 3 * * ?"])
 @ActiveProfiles(["no-auth", "mfci-test"])
 class MetadataFiltersControllerIntegrationTests extends Specification {
 
@@ -278,6 +279,11 @@ class MetadataFiltersControllerIntegrationTests extends Specification {
                 it.initialize()
                 return it
             }
+        }
+
+        @Bean
+        public String getBeaconCronValue() {
+            return "0 3 3 * * ?";
         }
     }
 }
