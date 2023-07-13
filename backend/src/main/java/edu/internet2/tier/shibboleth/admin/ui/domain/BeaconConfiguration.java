@@ -6,6 +6,7 @@ import lombok.Setter;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Transient;
+import javax.persistence.Version;
 
 @Data
 @Entity
@@ -16,6 +17,9 @@ public class BeaconConfiguration {
     private String installationId;
 
     private String sendCron;
+
+    @Version
+    private Long version;
 
     // Comma separated list of the auth mechanisms used.
     @Setter

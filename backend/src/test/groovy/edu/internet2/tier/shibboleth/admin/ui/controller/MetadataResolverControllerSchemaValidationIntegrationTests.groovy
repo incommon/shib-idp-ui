@@ -147,6 +147,4 @@ class MetadataResolverControllerSchemaValidationIntegrationTests extends Specifi
     private static HttpEntity<String> createRequestHttpEntityFor(String jsonBody) {
         new HttpEntity<String>(jsonBody, ['Content-Type': 'application/json'] as HttpHeaders)
     }
-
-
 }
