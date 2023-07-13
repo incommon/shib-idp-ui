@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+
+  db:
+    image: "postgres:15"
+    restart: always
+    ports:
+      - '5432:5432'
+    environment:
+      - POSTGRES_USER=shibui
+      - POSTGRES_PASSWORD=shibui
+      - POSTGRES_DB=shibui
+
+  beacon:
+    image: python:3
+    volumes:
+      - ./beacon:/src
+    ports:
+      - "5678:5678"
+    command: ["python", "-u", "/src/http_echo.py", "0.0.0.0", "5678"]
+  shibui:
+    image: gcr.io/distroless/java
+    depends_on:
+      - db
+    volumes:
+      - ./shibui/war/shibui-1.18.0-SNAPSHOT.war:/app.war:ro
+      - ./shibui/conf/application.yml:/application.yml:ro
+      - ./shibui/var:/var/shibui
+    ports:
+      #- "5005:5005"
+      - "8080:8080"
+    #entrypoint: ["/usr/bin/java", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005", "-jar", "/app.war"]
+    entrypoint: ["/usr/bin/java", "-jar", "/app.war"]
+
+  shibui2:
+    image: gcr.io/distroless/java
+    depends_on:
+      - shibui
+      - db
+    volumes:
+      - ./shibui/war/shibui-1.18.0-SNAPSHOT.war:/app.war:ro
+      - ./shibui/conf/application.yml:/application.yml:ro
+      - ./shibui/var2:/var/shibui
+    ports:
+      - "8081:8080"
+    entrypoint: ["/usr/bin/java", "-jar", "/app.war"]

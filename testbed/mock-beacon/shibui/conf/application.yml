@@ -1,0 +1,31 @@
+spring:
+  profiles:
+    include:
+      - dev
+      - very-dangerous
+  datasource:
+    platform: postgres
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://db:5432/shibui
+    username: shibui
+    password: shibui
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQL95Dialect
+        format_sql: true
+
+shibui:
+  default-password: "{noop}letmein7"
+  beacon:
+    enabled: true
+    productName: ShibUi
+    installationID: UNICON-SHIBUI-TESTING
+    url: http://beacon:5678/beacon-endpoint
+    send:
+      cron: 0 1/10 * * * ?
+
+logging:
+  level:
+    edu.internet2.tier.shibboleth.admin.ui.scheduled.BeaconReportingTask: "DEBUG"
