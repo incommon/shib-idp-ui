@@ -50,6 +50,7 @@ import org.opensaml.xmlsec.signature.KeyInfo;
 import org.opensaml.xmlsec.signature.KeyName;
 import org.opensaml.xmlsec.signature.KeyValue;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -94,6 +95,9 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
 
     @Autowired
     private UserService userService;
+
+    @Value("${shibui.remove.EntityDescriptor.validUntil:true}")
+    private Boolean removeValidUntil;
 
     private EntityDescriptor buildDescriptorFromRepresentation(final EntityDescriptor ed, final EntityDescriptorRepresentation representation) {
         ed.setEntityID(representation.getEntityId());
@@ -282,6 +286,11 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
             userService.getCurrentUserGroup().getApproversList().isEmpty()) {
             ed.setApproved(true);
         }
+
+        if (removeValidUntil) {
+            ed.setValidUntil(null);
+        }
+
         EntityDescriptor savedEntity = entityDescriptorRepository.save(ed);
         beaconDataService.addBeaconEvent(new BeaconEvent(BeaconEventType.METADATA_SOURCE_CREATED));
         return createRepresentationFromDescriptor(savedEntity);

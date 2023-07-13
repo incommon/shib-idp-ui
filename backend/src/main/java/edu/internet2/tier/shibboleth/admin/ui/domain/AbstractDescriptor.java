@@ -62,7 +62,7 @@ public abstract class AbstractDescriptor extends AbstractAttributeExtensibleXMLO
 
     @Override
     public void setValidUntil(Instant validUntilInstant) {
-        this.validUntil = LocalDateTime.ofInstant(validUntilInstant, ZoneOffset.UTC);
+        this.validUntil = validUntilInstant == null ? null : LocalDateTime.ofInstant(validUntilInstant, ZoneOffset.UTC);
     }
 
     @Override
