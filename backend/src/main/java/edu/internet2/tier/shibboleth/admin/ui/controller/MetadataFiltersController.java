@@ -15,7 +15,7 @@ import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService;
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
+import net.shibboleth.shared.component.ComponentInitializationException;
 import net.shibboleth.utilities.java.support.scripting.EvaluableScript;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -261,16 +261,8 @@ public class MetadataFiltersController {
         }
         if (EntityAttributesFilterTarget.EntityAttributesFilterTargetType.CONDITION_SCRIPT != ((EntityAttributesFilter) metadataFilter).getEntityAttributesFilterTarget().getEntityAttributesFilterTargetType()) {
             return;
-        } try {
-            EntityAttributesFilter entityAttributesFilter = (EntityAttributesFilter) metadataFilter;
-            EvaluableScript es = new EvaluableScript();
-            es.setScript(entityAttributesFilter.getEntityAttributesFilterTarget().getValue().get(0));
-            es.initialize();
         }
-        catch (Exception ex) {
-            if (ex instanceof ComponentInitializationException) {
-                throw new ScriptException(ex);
-            }
-        }
+        EntityAttributesFilter entityAttributesFilter = (EntityAttributesFilter) metadataFilter;
+        new EvaluableScript(entityAttributesFilter.getEntityAttributesFilterTarget().getValue().get(0));
     }
 }

@@ -2,11 +2,12 @@ package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml;
 
 import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.component.ComponentSupport;
+import net.shibboleth.shared.component.InitializableComponent;
+import net.shibboleth.shared.resolver.CriteriaSet;
+import net.shibboleth.shared.resolver.ResolverException;
 import net.shibboleth.utilities.java.support.annotation.constraint.NonnullElements;
-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
-import net.shibboleth.utilities.java.support.component.ComponentSupport;
-import net.shibboleth.utilities.java.support.resolver.CriteriaSet;
-import net.shibboleth.utilities.java.support.resolver.ResolverException;
 import org.opensaml.saml.metadata.resolver.ChainingMetadataResolver;
 import org.opensaml.saml.metadata.resolver.MetadataResolver;
 import org.opensaml.saml.metadata.resolver.RefreshableMetadataResolver;
@@ -23,7 +24,7 @@ import java.util.List;
 /**
  * @author Bill Smith (wsmith@unicon.net)
  */
-public class OpenSamlChainingMetadataResolver extends ChainingMetadataResolver {
+public class OpenSamlChainingMetadataResolver extends ChainingMetadataResolver implements InitializableComponent {
     @Nonnull private final Logger log = LoggerFactory.getLogger(OpenSamlChainingMetadataResolver.class);
 
     @Nonnull @NonnullElements private List<MetadataResolver> mutableResolvers;
@@ -55,6 +56,7 @@ public class OpenSamlChainingMetadataResolver extends ChainingMetadataResolver {
 
     @Override
     @Nonnull public Iterable<EntityDescriptor> resolve(@Nullable final CriteriaSet criteria) throws ResolverException {
+        //noinspection removal
         ComponentSupport.ifNotInitializedThrowUninitializedComponentException(this);
         //Our overridden method uses a collection of mutable resolvers instead of regular resolvers
         for (final MetadataResolver resolver : mutableResolvers) {

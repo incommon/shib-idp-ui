@@ -16,7 +16,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
 import edu.internet2.tier.shibboleth.admin.ui.service.beacon.BeaconDetail;
 import edu.internet2.tier.shibboleth.admin.ui.service.beacon.ShibuiDetail;
 import lombok.SneakyThrows;
-import org.apache.commons.lang.time.DateUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.actuate.health.HealthEndpoint;
 import org.springframework.boot.actuate.info.InfoEndpoint;

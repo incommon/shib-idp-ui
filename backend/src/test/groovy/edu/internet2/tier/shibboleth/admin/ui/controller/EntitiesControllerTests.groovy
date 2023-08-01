@@ -4,8 +4,9 @@ import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
 import edu.internet2.tier.shibboleth.admin.ui.opensaml.OpenSamlObjects
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityDescriptorServiceImpl
-import net.shibboleth.ext.spring.resource.ResourceHelper
-import net.shibboleth.utilities.java.support.resolver.CriteriaSet
+import net.shibboleth.shared.resolver.CriteriaSet
+import net.shibboleth.shared.spring.resource.ResourceHelper
+
 import org.opensaml.core.criterion.EntityIdCriterion
 import org.opensaml.saml.metadata.resolver.impl.ResourceBackedMetadataResolver
 import org.spockframework.spring.SpringBean

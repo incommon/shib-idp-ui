@@ -1,11 +1,11 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.FileBackedHttpMetadataResolver;
-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
-import net.shibboleth.utilities.java.support.resolver.ResolverException;
-import net.shibboleth.utilities.java.support.xml.ParserPool;
-import org.apache.http.HttpResponse;
-import org.apache.http.impl.client.HttpClients;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.resolver.ResolverException;
+import net.shibboleth.shared.xml.ParserPool;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.lucene.index.IndexWriter;
 import org.opensaml.saml.metadata.resolver.filter.FilterException;
 import org.opensaml.saml.metadata.resolver.filter.MetadataFilterChain;
@@ -22,21 +22,14 @@ import java.time.Instant;
 import static edu.internet2.tier.shibboleth.admin.util.DurationUtility.toPositiveNonZeroDuration;
 import static edu.internet2.tier.shibboleth.admin.util.TokenPlaceholderResolvers.placeholderResolverService;
 
-/**
- * @author Bill Smith (wsmith@unicon.net)
- */
 public class OpenSamlFileBackedHTTPMetadataResolver extends FileBackedHTTPMetadataResolver implements Refilterable {
-
     private static final Logger logger = LoggerFactory.getLogger(OpenSamlFileBackedHTTPMetadataResolver.class);
 
+    private OpenSamlMetadataResolverDelegate delegate;
     private IndexWriter indexWriter;
     private FileBackedHttpMetadataResolver sourceResolver;
 
-    private OpenSamlMetadataResolverDelegate delegate;
-
-    public OpenSamlFileBackedHTTPMetadataResolver(ParserPool parserPool,
-                                                  IndexWriter indexWriter,
-                    FileBackedHttpMetadataResolver sourceResolver) throws ResolverException {
+    public OpenSamlFileBackedHTTPMetadataResolver(ParserPool parserPool, IndexWriter indexWriter, FileBackedHttpMetadataResolver sourceResolver) throws ResolverException {
         super(HttpClients.createMinimal(), sourceResolver.getMetadataURL(), sourceResolver.getBackingFile());
         this.indexWriter = indexWriter;
         this.sourceResolver = sourceResolver;
@@ -72,23 +65,19 @@ public class OpenSamlFileBackedHTTPMetadataResolver extends FileBackedHTTPMetada
 
     // TODO: this is still probably not the best way to do this?
     @Override
-    protected void processConditionalRetrievalHeaders(HttpResponse response) {
+    protected void processConditionalRetrievalHeaders(ClassicHttpResponse response) {
         // let's do nothing 'cause we want to allow a refresh
     }
 
     @Override
     protected void initMetadataResolver() throws ComponentInitializationException {
         super.initMetadataResolver();
-
-
-        delegate.addIndexedDescriptorsFromBackingStore(this.getBackingStore(),
-                                                       this.sourceResolver.getResourceId(),
-                                                       indexWriter);
+        delegate.addIndexedDescriptorsFromBackingStore(this.getBackingStore(), this.sourceResolver.getResourceId(), indexWriter);
     }
 
     @Nonnull
     @Override
-    protected BatchEntityBackingStore getBackingStore() {
+    protected EntityBackingStore getBackingStore() {
         if (super.getBackingStore() == null) {
             super.setBackingStore(super.createNewBackingStore());
         }
@@ -100,7 +89,7 @@ public class OpenSamlFileBackedHTTPMetadataResolver extends FileBackedHTTPMetada
      */
     public void refilter() {
         try {
-            this.getBackingStore().setCachedFilteredMetadata(filterMetadata(getCachedOriginalMetadata()));
+            ((BatchEntityBackingStore)this.getBackingStore()).setCachedFilteredMetadata(filterMetadata(getCachedOriginalMetadata()));
         } catch (FilterException e) {
             logger.error("An error occurred while attempting to filter metadata!", e);
         }

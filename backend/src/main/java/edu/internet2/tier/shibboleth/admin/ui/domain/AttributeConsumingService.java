@@ -38,12 +38,12 @@ public class AttributeConsumingService extends AbstractXMLObject implements org.
     private List<RequestedAttribute> requestedAttributes = new ArrayList<>();
 
     @Override
-    public int getIndex() {
+    public Integer getIndex() {
         return acsIndex;
     }
 
     @Override
-    public void setIndex(int index) {
+    public void setIndex(Integer index) {
         this.acsIndex = index;
     }
 
