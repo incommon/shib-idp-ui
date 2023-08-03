@@ -194,9 +194,9 @@ dependencies {
     implementation "net.shibboleth.ext:spring-extensions:6.2.0"
 
     // Spring Web classes requires Apache HttpComponents 5.1 or higher, as of Spring 6.0.
-    implementation "org.apache.httpcomponents.client5:httpclient5:5.1.4"
-    implementation "org.apache.httpcomponents.core5:httpcore5:5.1.5"
-    implementation "org.apache.httpcomponents.core5:httpcore5-h2:5.1.5"
+    implementation "org.apache.httpcomponents.client5:httpclient5:5.2.1"
+    implementation "org.apache.httpcomponents.core5:httpcore5:5.2.2"
+    implementation "org.apache.httpcomponents.core5:httpcore5-h2:5.2.2"
 
     // To override older version with security issue - https://www.lunasec.io/docs/blog/log4j-zero-day/
     implementation "org.apache.logging.log4j:log4j-to-slf4j:${project.'log4JVersion'}"
