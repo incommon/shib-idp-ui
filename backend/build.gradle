@@ -19,14 +19,9 @@ test {
 }
 
 repositories {
-    jcenter()
     maven {
         url 'https://build.shibboleth.net/nexus/content/groups/public'
         artifactUrls = ['https://build.shibboleth.net/nexus/content/repositories/thirdparty-snapshots']
-    }
-    // TODO remove snapshots after the versions become final
-    maven {
-        url 'https://build.shibboleth.net/maven/snapshots'
     }
     maven {  // for the springboot plugin
         url "https://plugins.gradle.org/m2/"
@@ -171,7 +166,7 @@ dependencies {
     }
 
     // shibboleth idp deps
-    ['idp-profile-spring', 'idp-profile-api'].each {
+    ['idp-profile-impl', 'idp-profile-api'].each {
         implementation "net.shibboleth.idp:${it}:${project.'shibbolethVersion'}"
         integrationTestImplementation "net.shibboleth.idp:${it}:${project.'shibbolethVersion'}"
     }
