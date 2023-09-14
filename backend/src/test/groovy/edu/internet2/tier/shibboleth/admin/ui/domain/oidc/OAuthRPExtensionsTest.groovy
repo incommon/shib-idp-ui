@@ -8,10 +8,9 @@ import edu.internet2.tier.shibboleth.admin.ui.service.EntityService
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityDescriptorServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import edu.internet2.tier.shibboleth.admin.util.EntityDescriptorConversionUtils
+import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.PropertySource
-
-import jakarta.persistence.EntityManager
 
 @PropertySource("classpath:application.yml")
 class OAuthRPExtensionsTest extends AbstractBaseDataJpaTest {

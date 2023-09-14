@@ -5,7 +5,6 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.validator.Metadat
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.validator.ResourceBackedIMetadataResolverValidator
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
 
 @SpringBootConfiguration
 class TestMetadataResolverValidationConfiguration {

@@ -19,8 +19,6 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.validator.Metadat
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolversPositionOrderContainerRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.DefaultMetadataResolversPositionOrderContainerService
-import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryService
-import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.IndexWriterService
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverConverterService

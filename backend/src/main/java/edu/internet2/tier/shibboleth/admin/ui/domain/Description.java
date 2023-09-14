@@ -2,7 +2,6 @@ package edu.internet2.tier.shibboleth.admin.ui.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
 import lombok.EqualsAndHashCode;
 import org.hibernate.Length;
 import org.hibernate.envers.Audited;

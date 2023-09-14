@@ -24,6 +24,7 @@ import org.opensaml.saml.metadata.resolver.impl.ResourceBackedMetadataResolver
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.actuate.endpoint.annotation.Selector
 import org.springframework.boot.actuate.health.DefaultHealthContributorRegistry
 import org.springframework.boot.actuate.health.Health
@@ -34,7 +35,6 @@ import org.springframework.boot.actuate.health.HealthEndpointGroups
 import org.springframework.boot.actuate.health.Status
 import org.springframework.boot.actuate.info.InfoContributor
 import org.springframework.boot.actuate.info.InfoEndpoint
-import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.web.client.RestTemplateBuilder
 import org.springframework.context.annotation.Bean
 import org.springframework.core.io.ClassPathResource

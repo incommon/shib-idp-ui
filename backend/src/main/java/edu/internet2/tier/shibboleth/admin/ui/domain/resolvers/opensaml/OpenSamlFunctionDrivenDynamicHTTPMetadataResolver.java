@@ -5,7 +5,6 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.MetadataRequestUR
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.RegexScheme;
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.TemplateScheme;
 import net.shibboleth.shared.component.ComponentInitializationException;
-
 import net.shibboleth.shared.xml.ParserPool;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.lucene.index.IndexWriter;
