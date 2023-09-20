@@ -2,9 +2,8 @@ package edu.internet2.tier.shibboleth.admin.ui.repository
 
 import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
 import edu.internet2.tier.shibboleth.admin.ui.domain.shib.properties.ShibPropertySet
-import org.springframework.beans.factory.annotation.Autowired
-
 import jakarta.persistence.EntityManager
+import org.springframework.beans.factory.annotation.Autowired
 
 /**
  * Tests to validate the repo and model for ShibPropertySetRepository

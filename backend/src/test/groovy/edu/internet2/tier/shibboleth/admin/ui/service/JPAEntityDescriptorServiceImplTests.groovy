@@ -640,7 +640,7 @@ class JPAEntityDescriptorServiceImplTests extends AbstractBaseDataJpaTest {
         def representation = service.createRepresentationFromDescriptor(input)
 
         then:
-        !input.getContactPersons().empty && input.getContactPersons()[0].givenName.name == 'New Contact_EDIT'
+        !input.getContactPersons().empty && input.getContactPersons()[0].givenName.value == 'New Contact_EDIT'
         !representation.contacts.empty && representation.contacts[0].name == 'New Contact_EDIT'
     }
 

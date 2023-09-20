@@ -2,10 +2,9 @@ package edu.internet2.tier.shibboleth.admin.ui.repository
 
 import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
 import edu.internet2.tier.shibboleth.admin.ui.domain.CustomEntityAttributeDefinition
+import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
-
-import jakarta.persistence.EntityManager
 
 /**
  * Tests to validate the repo and model for custom entity attributes

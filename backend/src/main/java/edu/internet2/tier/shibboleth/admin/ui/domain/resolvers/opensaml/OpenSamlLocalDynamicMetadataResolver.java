@@ -1,7 +1,7 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml;
 
-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
-import net.shibboleth.utilities.java.support.xml.ParserPool;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.xml.ParserPool;
 import org.apache.lucene.index.IndexWriter;
 import org.opensaml.core.xml.XMLObject;
 import org.opensaml.core.xml.persist.XMLObjectLoadSaveManager;
@@ -9,9 +9,6 @@ import org.opensaml.saml.metadata.resolver.impl.LocalDynamicMetadataResolver;
 
 import javax.annotation.Nonnull;
 
-/**
- * @author Bill Smith (wsmith@unicon.net)
- */
 public class OpenSamlLocalDynamicMetadataResolver extends LocalDynamicMetadataResolver {
     private IndexWriter indexWriter;
     private edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.LocalDynamicMetadataResolver sourceResolver;

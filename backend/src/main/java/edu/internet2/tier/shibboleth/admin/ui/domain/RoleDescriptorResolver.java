@@ -2,8 +2,8 @@ package edu.internet2.tier.shibboleth.admin.ui.domain;
 
 import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
-import net.shibboleth.utilities.java.support.resolver.CriteriaSet;
-import net.shibboleth.utilities.java.support.resolver.ResolverException;
+import net.shibboleth.shared.resolver.CriteriaSet;
+import net.shibboleth.shared.resolver.ResolverException;
 import org.opensaml.saml.saml2.metadata.RoleDescriptor;
 
 import javax.annotation.Nonnull;

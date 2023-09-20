@@ -673,7 +673,7 @@ class TestObjectGenerator {
             if (newItemOfType instanceof LocalizedName) {
                 newItemOfType.value = generator.randomString(10)
             } else if (newItemOfType instanceof OrganizationURL) {
-                newItemOfType.value = generator.randomString(10)
+                newItemOfType.uri = generator.randomString(10)
             }
             list.add(newItemOfType)
         }
