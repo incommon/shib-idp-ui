@@ -219,11 +219,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.contactPersons = [openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                             it.type = ContactPersonTypeEnumeration.ADMINISTRATIVE
                             it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                it.name = 'name'
+                                it.value = 'name'
                                 it
                             }
                             it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                it.address = 'test@test'
+                                it.uri = 'test@test'
                                 it
                             })
                             it
@@ -245,11 +245,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.contactPersons = [openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                             it.type = ContactPersonTypeEnumeration.ADMINISTRATIVE
                             it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                it.name = 'name'
+                                it.value = 'name'
                                 it
                             }
                             it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                it.address = 'test@test'
+                                it.uri = 'test@test'
                                 it
                             })
                             it
@@ -261,11 +261,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                                 openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                                     it.type = ContactPersonTypeEnumeration.ADMINISTRATIVE
                                     it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                        it.name = 'name'
+                                        it.value = 'name'
                                         it
                                     }
                                     it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                        it.address = 'test@test'
+                                        it.uri = 'test@test'
                                         it
                                     })
                                     it
@@ -273,11 +273,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                                 openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                                     it.type = ContactPersonTypeEnumeration.TECHNICAL
                                     it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                        it.name = 'name2'
+                                        it.value = 'name2'
                                         it
                                     }
                                     it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                        it.address = 'test2@test'
+                                        it.uri = 'test2@test'
                                         it
                                     })
                                     it
@@ -296,11 +296,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.contactPersons = [openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                             it.type = ContactPersonTypeEnumeration.ADMINISTRATIVE
                             it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                it.name = 'name'
+                                it.value = 'name'
                                 it
                             }
                             it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                it.address = 'test@test'
+                                it.uri = 'test@test'
                                 it
                             })
                             it
@@ -311,11 +311,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.contactPersons = [openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                             it.type = ContactPersonTypeEnumeration.TECHNICAL
                             it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                it.name = 'name2'
+                                it.value = 'name2'
                                 it
                             }
                             it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                it.address = 'test2@test'
+                                it.uri = 'test2@test'
                                 it
                             })
                             it
@@ -331,11 +331,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.contactPersons = [openSAMLObjects.buildDefaultInstanceOfType(ContactPerson.class).with {
                             it.type = ContactPersonTypeEnumeration.ADMINISTRATIVE
                             it.givenName = openSAMLObjects.buildDefaultInstanceOfType(GivenName.class).with {
-                                it.name = 'name'
+                                it.value = 'name'
                                 it
                             }
                             it.emailAddresses.add(openSAMLObjects.buildDefaultInstanceOfType(EmailAddress.class).with {
-                                it.address = 'test@test'
+                                it.uri = 'test@test'
                                 it
                             })
                             it
@@ -424,7 +424,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.getRoleDescriptors().add(
                                 openSAMLObjects.buildDefaultInstanceOfType(SPSSODescriptor.class).with {
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'testformat'
+                                        it.uri = 'testformat'
                                         it
                                     })
                                     it
@@ -447,7 +447,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.getRoleDescriptors().add(
                                 openSAMLObjects.buildDefaultInstanceOfType(SPSSODescriptor.class).with {
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'testformat'
+                                        it.uri = 'testformat'
                                         it
                                     })
                                     it
@@ -459,11 +459,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.getRoleDescriptors().add(
                                 openSAMLObjects.buildDefaultInstanceOfType(SPSSODescriptor.class).with {
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'testformat'
+                                        it.uri = 'testformat'
                                         it
                                     })
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'anotherformat'
+                                        it.uri = 'anotherformat'
                                         it
                                     })
                                     it
@@ -486,11 +486,11 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.getRoleDescriptors().add(
                                 openSAMLObjects.buildDefaultInstanceOfType(SPSSODescriptor.class).with {
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'testformat'
+                                        it.uri = 'testformat'
                                         it
                                     })
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'anotherformat'
+                                        it.uri = 'anotherformat'
                                         it
                                     })
                                     it
@@ -502,7 +502,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                         it.getRoleDescriptors().add(
                                 openSAMLObjects.buildDefaultInstanceOfType(SPSSODescriptor.class).with {
                                     it.nameIDFormats.add(openSAMLObjects.buildDefaultInstanceOfType(NameIDFormat.class).with {
-                                        it.format = 'anotherformat'
+                                        it.uri = 'anotherformat'
                                         it
                                     })
                                     it
@@ -804,7 +804,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                             it.extensions = openSAMLObjects.buildDefaultInstanceOfType(Extensions).with {
                                 it.unknownXMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(UIInfo).with {
                                     it.XMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(InformationURL).with {
-                                        it.value = 'http://test'
+                                        it.URI = 'http://test'
                                         it.XMLLang = 'en'
                                         it
                                     })
@@ -831,7 +831,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                             it.extensions = openSAMLObjects.buildDefaultInstanceOfType(Extensions).with {
                                 it.unknownXMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(UIInfo).with {
                                     it.XMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(InformationURL).with {
-                                        it.value = 'http://test'
+                                        it.URI = 'http://test'
                                         it.XMLLang = 'en'
                                         it
                                     })
@@ -869,7 +869,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                             it.extensions = openSAMLObjects.buildDefaultInstanceOfType(Extensions).with {
                                 it.unknownXMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(UIInfo).with {
                                     it.XMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(PrivacyStatementURL).with {
-                                        it.value = 'http://test'
+                                        it.URI = 'http://test'
                                         it.XMLLang = 'en'
                                         it
                                     })
@@ -896,7 +896,7 @@ class EntityDescriptorConversionUtilsTests extends Specification {
                             it.extensions = openSAMLObjects.buildDefaultInstanceOfType(Extensions).with {
                                 it.unknownXMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(UIInfo).with {
                                     it.XMLObjects.add(openSAMLObjects.buildDefaultInstanceOfType(PrivacyStatementURL).with {
-                                        it.value = 'http://test'
+                                        it.URI = 'http://test'
                                         it.XMLLang = 'en'
                                         it
                                     })

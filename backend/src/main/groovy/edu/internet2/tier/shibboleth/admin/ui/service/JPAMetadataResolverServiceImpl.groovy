@@ -700,6 +700,7 @@ class JPAMetadataResolverServiceImpl implements MetadataResolverService {
                             break
                     }
                     target.setRules(rules)
+                    target.initialize()
                     metadataFilters.add(target)
                 }
                 if (metadataFilter instanceof NameIdFormatFilter) {

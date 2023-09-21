@@ -2,7 +2,7 @@ package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml.OpenSamlResourceBackedMetadataResolver
 import edu.internet2.tier.shibboleth.admin.ui.opensaml.OpenSamlObjects
-import net.shibboleth.ext.spring.resource.ResourceHelper
+import net.shibboleth.shared.spring.resource.ResourceHelper
 import org.springframework.core.io.ClassPathResource
 import spock.lang.Specification
 

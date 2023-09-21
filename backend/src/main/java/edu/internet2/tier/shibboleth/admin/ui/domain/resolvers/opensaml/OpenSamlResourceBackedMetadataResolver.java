@@ -1,8 +1,8 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.opensaml;
 
-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
-import net.shibboleth.utilities.java.support.resource.Resource;
-import net.shibboleth.utilities.java.support.xml.ParserPool;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.resource.Resource;
+import net.shibboleth.shared.xml.ParserPool;
 import org.apache.lucene.index.IndexWriter;
 import org.opensaml.saml.metadata.resolver.filter.FilterException;
 import org.opensaml.saml.metadata.resolver.filter.MetadataFilterChain;
@@ -15,16 +15,12 @@ import javax.annotation.Nullable;
 import java.io.IOException;
 import java.time.Instant;
 
-/**
- * @author Bill Smith (wsmith@unicon.net)
- */
 public class OpenSamlResourceBackedMetadataResolver extends ResourceBackedMetadataResolver implements Refilterable {
-
     private static final Logger logger = LoggerFactory.getLogger(OpenSamlResourceBackedMetadataResolver.class);
 
+    private OpenSamlMetadataResolverDelegate delegate;
     private IndexWriter indexWriter;
     private edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.ResourceBackedMetadataResolver sourceResolver;
-    private OpenSamlMetadataResolverDelegate delegate;
 
     public OpenSamlResourceBackedMetadataResolver(ParserPool parserPool,
                                                   IndexWriter indexWriter,
@@ -62,7 +58,7 @@ public class OpenSamlResourceBackedMetadataResolver extends ResourceBackedMetada
 
     @Nonnull
     @Override
-    protected BatchEntityBackingStore getBackingStore() {
+    protected EntityBackingStore getBackingStore() {
         if (super.getBackingStore() == null) {
             super.setBackingStore(super.createNewBackingStore());
         }
@@ -74,7 +70,7 @@ public class OpenSamlResourceBackedMetadataResolver extends ResourceBackedMetada
      */
     public void refilter() {
         try {
-            this.getBackingStore().setCachedFilteredMetadata(filterMetadata(getCachedOriginalMetadata()));
+            ((BatchEntityBackingStore)this.getBackingStore()).setCachedFilteredMetadata(filterMetadata(getCachedOriginalMetadata()));
         } catch (FilterException e) {
             logger.error("An error occurred while attempting to filter metadata!", e);
         }

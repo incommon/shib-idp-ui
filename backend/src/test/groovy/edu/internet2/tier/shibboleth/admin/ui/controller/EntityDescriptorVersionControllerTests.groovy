@@ -22,7 +22,6 @@ import edu.internet2.tier.shibboleth.admin.ui.service.EnversEntityDescriptorVers
 import edu.internet2.tier.shibboleth.admin.ui.service.EnversMetadataResolverVersionService
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityDescriptorServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverVersionService
-import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import edu.internet2.tier.shibboleth.admin.util.EntityDescriptorConversionUtils
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
@@ -119,7 +118,7 @@ class EntityDescriptorVersionControllerTests extends AbstractBaseDataJpaTest {
         ed.setOrganization(new Organization().with {
             it.organizationNames = [new OrganizationName(value: 'testme', XMLLang: 'en')]
             it.organizationDisplayNames = [new OrganizationDisplayName(value: 'testme', XMLLang: 'en')]
-            it.organizationURLs = [new OrganizationURL(value: 'http://testme.org', XMLLang: 'en')]
+            it.organizationURLs = [new OrganizationURL(uri: 'http://testme.org', XMLLang: 'en')]
             it
         })
         entityDescriptorRepository.saveAndFlush(ed)

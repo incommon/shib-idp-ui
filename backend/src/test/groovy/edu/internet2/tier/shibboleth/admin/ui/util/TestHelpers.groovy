@@ -3,7 +3,7 @@ package edu.internet2.tier.shibboleth.admin.ui.util
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
 import groovy.xml.XmlUtil
 import junit.framework.Assert
-import org.apache.commons.lang.StringUtils
+import org.apache.commons.lang3.StringUtils
 import org.w3c.dom.Document
 import org.w3c.dom.Node
 import org.xmlunit.assertj.XmlAssert
@@ -20,9 +20,6 @@ import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
-/**
- * @author Bill Smith (wsmith@unicon.net)
- */
 class TestHelpers {
     static int determineCountOfAttributesFromRelyingPartyOverrides(Map<String, Object> relyingPartyOverridesRepresentation) {
         int count = 0

@@ -1,7 +1,7 @@
 package edu.internet2.tier.shibboleth.admin.ui.service;
 
-import net.shibboleth.utilities.java.support.component.ComponentInitializationException;
-import net.shibboleth.utilities.java.support.resolver.ResolverException;
+import net.shibboleth.shared.component.ComponentInitializationException;
+import net.shibboleth.shared.resolver.ResolverException;
 import org.opensaml.saml.metadata.resolver.MetadataResolver;
 
 import java.io.IOException;
