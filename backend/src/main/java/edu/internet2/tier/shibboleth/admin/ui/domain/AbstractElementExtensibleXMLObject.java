@@ -36,7 +36,7 @@ public abstract class AbstractElementExtensibleXMLObject extends AbstractXMLObje
     @Nonnull
     @Override
     public List<XMLObject> getUnknownXMLObjects(@Nonnull QName qName) {
-        return this.unknownXMLObjects.stream().filter(p -> p.getElementQName().equals(qName)).collect(Collectors.toList());
+        return this.unknownXMLObjects.stream().filter(p -> p != null && p.getElementQName().equals(qName)).collect(Collectors.toList());
     }
 
     public void addUnknownXMLObject(AbstractXMLObject xmlObject) {
