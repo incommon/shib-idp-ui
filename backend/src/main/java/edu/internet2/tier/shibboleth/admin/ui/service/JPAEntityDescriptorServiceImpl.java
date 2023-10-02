@@ -322,7 +322,9 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
 
         if (ed.getSPSSODescriptor("") != null && ed.getSPSSODescriptor("").getNameIDFormats().size() > 0) {
             ServiceProviderSsoDescriptorRepresentation serviceProviderSsoDescriptorRepresentation = representation.getServiceProviderSsoDescriptor(true);
-            serviceProviderSsoDescriptorRepresentation.setNameIdFormats(ed.getSPSSODescriptor("").getNameIDFormats().stream().filter(str -> str != null).map(p -> p.getURI()).collect(Collectors.toList()));
+            serviceProviderSsoDescriptorRepresentation.setNameIdFormats(
+                            ed.getSPSSODescriptor("").getNameIDFormats().stream().map(p -> p.getURI()).collect(Collectors.toList())
+            );
         }
 
         if (ed.isOidcProtocol()) {
@@ -389,11 +391,11 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
         setupSecurityRepresentationFromEntityDescriptor(ed, representation);
 
         // set up ACSs
-        if (ed.getSPSSODescriptor("") != null && ed.getSPSSODescriptor("").getAssertionConsumerServices().stream().filter(val -> val != null).toList().size() > 0) {
+        if (ed.getSPSSODescriptor("") != null && ed.getSPSSODescriptor("").getAssertionConsumerServices().size() > 0) {
             if (representation.getAssertionConsumerServices() == null) {
                 representation.setAssertionConsumerServices(new ArrayList<>());
             }
-            for (org.opensaml.saml.saml2.metadata.AssertionConsumerService assertionConsumerService : ed.getSPSSODescriptor("").getAssertionConsumerServices().stream().filter(val -> val != null).toList()) {
+            for (org.opensaml.saml.saml2.metadata.AssertionConsumerService assertionConsumerService : ed.getSPSSODescriptor("").getAssertionConsumerServices()) {
                 AssertionConsumerServiceRepresentation assertionConsumerServiceRepresentation = new AssertionConsumerServiceRepresentation();
 
                 Boolean isDefault = assertionConsumerService.isDefault();
@@ -406,8 +408,8 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
         }
 
         // set up logout endpoints
-        if (ed.getSPSSODescriptor("") != null && !ed.getSPSSODescriptor("").getSingleLogoutServices().stream().filter(val -> val != null).toList().isEmpty()) {
-            for (org.opensaml.saml.saml2.metadata.SingleLogoutService singleLogoutService : ed.getSPSSODescriptor("").getSingleLogoutServices().stream().filter(val -> val != null).toList()) {
+        if (ed.getSPSSODescriptor("") != null && !ed.getSPSSODescriptor("").getSingleLogoutServices().isEmpty()) {
+            for (org.opensaml.saml.saml2.metadata.SingleLogoutService singleLogoutService : ed.getSPSSODescriptor("").getSingleLogoutServices()) {
                 LogoutEndpointRepresentation logoutEndpointRepresentation = new LogoutEndpointRepresentation();
                 logoutEndpointRepresentation.setBindingType(singleLogoutService.getBinding());
                 logoutEndpointRepresentation.setUrl(singleLogoutService.getLocation());
@@ -420,7 +422,7 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
             // we have entity attributes (hopefully), so should have overrides
             Map<String, Object> relyingPartyOverrides = new HashMap<>();
 
-            for (org.opensaml.saml.saml2.core.Attribute attribute : ((EntityAttributes) ed.getExtensions().getUnknownXMLObjects(EntityAttributes.DEFAULT_ELEMENT_NAME).get(0)).getAttributes().stream().filter(val -> val != null).toList()) {
+            for (org.opensaml.saml.saml2.core.Attribute attribute : ((EntityAttributes) ed.getExtensions().getUnknownXMLObjects(EntityAttributes.DEFAULT_ELEMENT_NAME).get(0)).getAttributes()) {
                 Attribute jpaAttribute = (Attribute) attribute;
 
                 if (jpaAttribute.getName().equals(MDDCConstants.RELEASE_ATTRIBUTES)) {
@@ -607,7 +609,7 @@ public class JPAEntityDescriptorServiceImpl implements EntityDescriptorService {
                 representation.setSecurityInfo(securityInfoRepresentation);
             }
 
-            for (org.opensaml.saml.saml2.metadata.KeyDescriptor keyDescriptor : ed.getSPSSODescriptor("").getKeyDescriptors().stream().filter(val -> val != null).toList()) {
+            for (org.opensaml.saml.saml2.metadata.KeyDescriptor keyDescriptor : ed.getSPSSODescriptor("").getKeyDescriptors()) {
                 KeyDescriptorRepresentation keyDescriptorRep = new KeyDescriptorRepresentation();
                 String name = keyDescriptor.getKeyInfo().getKeyNames().size() > 0 ? keyDescriptor.getKeyInfo().getKeyNames().get(0).getValue() : null;
                 name = name == null ? ((KeyDescriptor)keyDescriptor).getName() : name;

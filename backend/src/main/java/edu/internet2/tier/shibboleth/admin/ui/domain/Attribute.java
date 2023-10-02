@@ -25,7 +25,7 @@ public class Attribute extends AbstractAttributeExtensibleXMLObject implements o
 
     private String friendlyName;
 
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @OneToMany(cascade = {CascadeType.ALL})
     @OrderColumn
     @Audited
     private List<AbstractXMLObject> attributeValues = new ArrayList<>();
