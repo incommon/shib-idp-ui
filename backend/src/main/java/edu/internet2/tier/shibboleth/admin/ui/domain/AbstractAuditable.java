@@ -2,6 +2,7 @@ package edu.internet2.tier.shibboleth.admin.ui.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import edu.internet2.tier.shibboleth.admin.ui.domain.util.DateConverter;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
@@ -137,12 +138,7 @@ public abstract class AbstractAuditable implements Auditable {
     }
 
     private static ZonedDateTime toZonedDateTime(LocalDateTime localDateTime) {
-        return localDateTime
-                .atZone(ZoneId.systemDefault())
-                .toInstant()
-                .atOffset(ZoneOffset.UTC)
-                .toZonedDateTime()
-                .truncatedTo(ChronoUnit.MILLIS);
+        return DateConverter.toZonedDateTime(localDateTime);
     }
 
     @EqualsAndHashCode.Include
