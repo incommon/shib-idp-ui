@@ -126,7 +126,7 @@ class JPAMetadataResolverServiceImpl implements MetadataResolverService {
                     }
                     break
                 case AlgorithmFilterTarget.AlgorithmFilterTargetType.CONDITION_REF:
-                    ConditionRef(xmlObject.getValue())
+                    ConditionRef(filter.algorithmFilterTarget.getValue().get(0))
                     break
                 case AlgorithmFilterTarget.AlgorithmFilterTargetType.CONDITION_SCRIPT:
                     ConditionScript() {
@@ -140,24 +140,6 @@ class JPAMetadataResolverServiceImpl implements MetadataResolverService {
                     // do nothing, we'd have exploded elsewhere previously.
                     break
             }
-//            filter.unknownXMLObjects.each { xmlObject ->
-//                {
-//                    if (xmlObject instanceof Entity) {
-//                        Entity(xmlObject.getValue())
-//                    } else if (xmlObject instanceof ConditionRef) {
-//                        ConditionRef(xmlObject.getValue())
-//                    } else if (xmlObject instanceof ConditionScript) {
-//                        ConditionScript() {
-//                            Script() {
-//                                def script = xmlObject.getValue()
-//                                mkp.yieldUnescaped("\n<![CDATA[\n${script}\n]]>\n")
-//                            }
-//                        }
-//                    } else {
-//                        mkp.yieldUnescaped(openSamlObjects.marshalToXmlString(xmlObject, false))
-//                    }
-//                }
-//            }
         }
     }
 
