@@ -150,7 +150,7 @@ class EntitiesControllerTests extends AbstractBaseDataJpaTest {
 </md:EntityDescriptor>
 '''
         when:
-        def result = mockMvc.perform(get('/api/entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1').header('Accept', 'application/xml'))
+        def result = mockMvc.perform(get('/entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1').header('Accept', 'application/xml'))
 
         then:
         result.andExpect(status().isOk())
