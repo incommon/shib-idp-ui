@@ -28,5 +28,4 @@ Examples of version:
 * `2.0.0` - Major GA release of 2.0.0 line
 * `2.0.1` - Patch release of 2.0.x line
 * `2.1.0` - First minor feature release of 2.x line 
-
-
+* `2.0.0-BETA` - Pre-release version
