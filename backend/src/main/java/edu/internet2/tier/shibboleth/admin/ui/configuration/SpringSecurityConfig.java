@@ -111,6 +111,7 @@ public class SpringSecurityConfig {
         http
             .authorizeHttpRequests()
             .requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
+                             new AntPathRequestMatcher("/entities*"),
                              new AntPathRequestMatcher("/entities/**/*"),
                              new AntPathRequestMatcher("/actuator/**"),
                              new AntPathRequestMatcher("/api/beacon/send")).permitAll()

@@ -67,12 +67,15 @@
         <md:NameIDFormat>urn:mace:shibboleth:metadata:oidc:1.0:nameid-format:pairwise</md:NameIDFormat>
         <md:AssertionConsumerService
                 Binding="https://tools.ietf.org/html/rfc6749#section-3.1.2"
-                Location="https://example.org/cb"/>
+                Location="https://example.org/cb"
+                index="0"/>
         <md:AssertionConsumerService
                 Binding="https://tools.ietf.org/html/rfc6749#section-3.1.2"
-                Location="https://example.org/cb2"/>
+                Location="https://example.org/cb2"
+                index="1"/>
         <md:AssertionConsumerService
                 Binding="http://example.org/not/supported/profile/id"
-                Location="https://example.org/cb3"/>
+                Location="https://example.org/cb3"
+                index="2"/>
     </md:SPSSODescriptor>
 </md:EntityDescriptor>
