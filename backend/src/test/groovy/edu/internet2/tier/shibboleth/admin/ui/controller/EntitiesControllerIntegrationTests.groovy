@@ -108,7 +108,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
         entityManager.clear()
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1"))
+        def result = mockMvc.perform(get("/entities/eid1"))
 
         then:
         result.andExpect(status().isOk())
@@ -133,7 +133,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
         ownershipRepository.saveAndFlush(new Ownership(Group.ADMIN_GROUP, entityDescriptorTwo))
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1"))
+        def result = mockMvc.perform(get("/entities/eid1"))
 
         then:
         result.andExpect(status().isOk())
@@ -159,7 +159,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
 
         then:
         try {
-            mockMvc.perform(get("/api/entities/eid2"))
+            mockMvc.perform(get("/entities/eid2"))
         }
         catch (Exception e) {
             e instanceof ForbiddenException
@@ -181,7 +181,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
 	xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="eid1"/>"""
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1").accept(APPLICATION_XML))
+        def result = mockMvc.perform(get("/entities/eid1").accept(APPLICATION_XML))
 
         then:
         result.andExpect(status().isOk()).andExpect(content().xml(expectedXML))
@@ -204,7 +204,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
     xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="eid1"/>"""
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1").accept(APPLICATION_XML))
+        def result = mockMvc.perform(get("/entities/eid1").accept(APPLICATION_XML))
 
         then:
         result.andExpect(status().isOk()).andExpect(content().xml(expectedXML))
@@ -224,7 +224,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
 
         then:
         try {
-            mockMvc.perform(get("/api/entities/eid1").accept(APPLICATION_XML))
+            mockMvc.perform(get("/entities/eid1").accept(APPLICATION_XML))
         }
         catch (Exception e) {
             e instanceof ForbiddenException
