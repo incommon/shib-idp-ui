@@ -1,13 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { faArrowDown, faArrowUp, faHistory, faPlus, faToggleOff, faToggleOn, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from 'react-bootstrap/Button';
 import { scroller } from 'react-scroll';
 
 import Translate from '../../i18n/components/translate';
 
-import { MetadataObjectContext } from '../hoc/MetadataSelector';
+import { MetadataLoaderContext, MetadataObjectContext } from '../hoc/MetadataSelector';
 import { MetadataHeader } from '../component/MetadataHeader';
 import { MetadataConfiguration } from '../component/MetadataConfiguration';
 import { MetadataDefinitionContext, MetadataSchemaContext } from '../hoc/MetadataSchema';
@@ -15,20 +15,20 @@ import { MetadataDefinitionContext, MetadataSchemaContext } from '../hoc/Metadat
 import { useMetadataConfiguration } from '../hooks/configuration';
 import { MetadataViewToggle } from '../component/MetadataViewToggle';
 import { MetadataActions } from '../../admin/container/MetadataActions';
-import { MetadataFilters } from '../domain/filter/component/MetadataFilters';
 import { MetadataFilterConfigurationList } from '../domain/filter/component/MetadataFilterConfigurationList';
-import { MetadataFilterTypes } from '../domain/filter';
 import { useMetadataSchema } from '../hooks/schema';
 import { FilterableProviders } from '../domain/provider';
 import { useCanEnable, useIsAdmin } from '../../core/user/UserContext';
 
-export function MetadataOptions ({reload}) {
+export function MetadataOptions () {
 
     const metadata = React.useContext(MetadataObjectContext);
     const definition = React.useContext(MetadataDefinitionContext);
     const schema = React.useContext(MetadataSchemaContext);
     const processed = useMetadataSchema(definition, schema);
-    const history = useHistory();
+    const navigate = useNavigate();
+
+    const {reload} = useContext(MetadataLoaderContext);
 
     const { type, id } = useParams();
 
@@ -42,10 +42,10 @@ export function MetadataOptions ({reload}) {
         });
     };
 
-    const redirectOnDelete = () => history.push('/dashboard');
+    const redirectOnDelete = () => navigate('/dashboard');
 
     const edit = (section) => {
-        history.push(`/metadata/${type}/${id}/edit/${section}`);
+        navigate(`/metadata/${type}/${id}/edit/${section}`);
     }
 
     const canFilter = FilterableProviders.indexOf(definition.type) > -1;
@@ -120,13 +120,7 @@ export function MetadataOptions ({reload}) {
                                 </Link>
                             </div>
                         </div>
-                        <MetadataFilters providerId={metadata.resourceId} types={MetadataFilterTypes}>
-                            {(filters, onUpdate, onDelete, loading) =>
-                                <MetadataFilterConfigurationList
-                                    provider={metadata}
-                                    filters={filters}
-                                    onDelete={onDelete} />}
-                        </MetadataFilters>
+                        <MetadataFilterConfigurationList provider={metadata} />
                     </div>
                 }
                 <Button variant="link" onClick={ () => onScrollTo('header', -60) }>

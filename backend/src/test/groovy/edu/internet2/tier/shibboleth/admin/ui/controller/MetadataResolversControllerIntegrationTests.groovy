@@ -8,6 +8,7 @@ import edu.internet2.tier.shibboleth.admin.ui.configuration.MetadataResolverConf
 import edu.internet2.tier.shibboleth.admin.ui.configuration.MetadataResolverConverterConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.MetadataResolverValidationConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.PlaceholderResolverComponentsConfiguration
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilter
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.DynamicHttpMetadataResolver
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.FileBackedHttpMetadataResolver
@@ -18,8 +19,7 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.validator.Metadat
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolversPositionOrderContainerRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.DefaultMetadataResolversPositionOrderContainerService
-import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryService
-import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryServiceImpl
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.IndexWriterService
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverConverterService
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverService
@@ -54,6 +54,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                                edu.internet2.tier.shibboleth.admin.ui.configuration.TestConfiguration,
                                PlaceholderResolverComponentsConfiguration, MRCILocalConfig])
 class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTest {
+    @Autowired
+    IBeaconDataService beaconDataService
+
     @Autowired
     AttributeUtility attributeUtility
 
@@ -112,6 +115,7 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
         then:
         result.andExpect(status().isCreated()).andExpect(content().contentType(APPLICATION_JSON))
                 .andExpect(jsonPath("\$.name").value("HTTPMetadata"))
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -213,6 +217,7 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
         then:
         result.andExpect(status().isCreated()).andExpect(content().contentType(APPLICATION_JSON))
               .andExpect(jsonPath("\$.name").value(expectedName))
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -231,6 +236,8 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
         then:
         result.andExpect(status().isCreated()).andExpect(content().contentType(APPLICATION_JSON))
               .andExpect(jsonPath("\$.['@type']").value(resolver.getType()))
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_CREATED.name()).longValue() == 1
 
         cleanup:
         if (sourceDirectory != null) {
@@ -266,6 +273,7 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
 
         then:
         result.andExpect(status().isCreated())
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -292,6 +300,8 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
         then:
         updatedResult.andExpect(status().isOk()).andExpect(content().contentType(APPLICATION_JSON))
                      .andExpect(jsonPath("\$.name").value('Updated Resolver Name'))
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_MODIFIED.name()).longValue() == 1
 
         cleanup:
         if (sourceDirectory != null) {
@@ -339,6 +349,8 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
 
         then:
         updatedResult.andExpect(status().isConflict())
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_MODIFIED.name()) == null
     }
 
     @WithMockAdmin
@@ -362,6 +374,9 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
         then:
         createdResolver.metadataFilters.size() == 1
         createdResolver.metadataFilters[0] instanceof EntityAttributesFilter
+
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_CREATED.name()).longValue() == 1
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_FILTER_CREATED.name()).longValue() == 1
     }
 
     @WithMockAdmin
@@ -386,15 +401,11 @@ class MetadataResolversControllerIntegrationTests extends AbstractBaseDataJpaTes
 
         then:
         updatedResultFromPUT == updatedResultFromGET
+        beaconDataService.getBeaconEvents().get(BeaconEventType.METADATA_PROVIDER_MODIFIED.name()).longValue() == 1
     }
 
     @TestConfiguration
     private static class MRCILocalConfig {
-        @Bean
-        DirectoryService directoryService() {
-            return new DirectoryServiceImpl()
-        }
-
         @Bean
         MetadataResolversController metadataResolversController(MetadataResolverRepository metadataResolverRepository, MetadataResolverValidationService metadataResolverValidationService,
                                                                 MetadataResolverService metadataResolverService, MetadataResolversPositionOrderContainerService positionOrderContainerService,

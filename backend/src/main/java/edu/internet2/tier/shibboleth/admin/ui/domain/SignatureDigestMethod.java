@@ -1,10 +1,10 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import org.opensaml.xmlsec.signature.DigestMethod;
 
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
 
 @Entity
 @EqualsAndHashCode(callSuper = true)

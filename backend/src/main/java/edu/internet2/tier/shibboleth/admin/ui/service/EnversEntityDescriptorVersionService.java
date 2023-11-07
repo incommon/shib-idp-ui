@@ -24,7 +24,7 @@ public class EnversEntityDescriptorVersionService implements EntityDescriptorVer
 
     @Override
     public List<Version> findVersionsForEntityDescriptor(String resourceId) throws PersistentEntityNotFound {
-        List<Version> results = enversVersionServiceSupport.findVersionsForPersistentEntity(resourceId, EntityDescriptor.class); 
+        List<Version> results = enversVersionServiceSupport.findVersionsForPersistentEntityDescriptor(resourceId);
         if (results.isEmpty()) {
             throw new PersistentEntityNotFound(String.format("No versions found for entity descriptor with resource id [%s].", resourceId));
         }

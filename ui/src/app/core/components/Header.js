@@ -122,7 +122,7 @@ export function Header () {
                         <Dropdown.Menu alignRight={true}>
                             <Dropdown.Header>Groups</Dropdown.Header>
                             <Dropdown.ItemText id="advanced-nav-dropdown-groups">{name}</Dropdown.ItemText>
-                            <div class="dropdown-divider"></div>
+                            <div className="dropdown-divider"></div>
                             <Dropdown.Item href={`/${BASE_PATH}logout`} target="_self" className="text-primary" aria-label={translator('action.logout')}
                                 id="user-nav-dropdown-logout">
                                 <FontAwesomeIcon icon={faSignOutAlt} className="me-2" fixedWidth />

@@ -1,11 +1,11 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import org.hibernate.envers.Audited;
 import org.opensaml.core.xml.XMLObject;
 
 import javax.annotation.Nonnull;
-import javax.persistence.Entity;
 import javax.xml.namespace.QName;
 import java.util.List;
 

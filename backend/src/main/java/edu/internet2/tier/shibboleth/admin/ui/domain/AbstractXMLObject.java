@@ -1,27 +1,27 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Transient;
 import lombok.EqualsAndHashCode;
-import net.shibboleth.utilities.java.support.collection.LockableClassToInstanceMultiMap;
+import net.shibboleth.shared.collection.LockableClassToInstanceMultiMap;
 import net.shibboleth.utilities.java.support.xml.QNameSupport;
 import org.hibernate.envers.AuditOverride;
 import org.hibernate.envers.Audited;
 import org.opensaml.core.xml.Namespace;
 import org.opensaml.core.xml.NamespaceManager;
 import org.opensaml.core.xml.XMLObject;
+import org.opensaml.core.xml.XMLRuntimeException;
 import org.opensaml.core.xml.schema.XSBooleanValue;
 import org.opensaml.core.xml.util.IDIndex;
 import org.w3c.dom.Element;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
-import javax.persistence.Inheritance;
-import javax.persistence.InheritanceType;
-import javax.persistence.Transient;
 import javax.xml.namespace.QName;
 import java.util.List;
 import java.util.Set;
-
 
 /**
  * This covers both SAMLObject and XMLObject
@@ -41,14 +41,24 @@ public abstract class AbstractXMLObject extends AbstractAuditable implements XML
     private String schemaTypeElementLocalName;
     private String schemaTypeNamespacePrefix;
 
-    //TODO all this class
-
     public void detach() {
-
     }
 
     @Transient
     private transient Element dom;
+
+    /**
+     * copied from org.opensaml.core.xml.AbstractXMLObject
+     * @since OpenSAML 5.0.0
+     */
+    @Nonnull
+    @Override
+    public Element ensureDOM() {
+        if (dom != null) {
+            return dom;
+        }
+        throw new XMLRuntimeException("DOM was null");
+    }
 
     @Nullable
     public Element getDOM() {
@@ -225,6 +235,7 @@ public abstract class AbstractXMLObject extends AbstractAuditable implements XML
     private transient final LockableClassToInstanceMultiMap<Object> objectMetadata = new LockableClassToInstanceMultiMap<>(true);
 
     @Nonnull
+    @Override
     public LockableClassToInstanceMultiMap<Object> getObjectMetadata() {
         return objectMetadata;
     }

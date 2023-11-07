@@ -2,15 +2,14 @@ package edu.internet2.tier.shibboleth.admin.ui.domain.shib.properties;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import edu.internet2.tier.shibboleth.admin.util.EmptyStringToNullConverter;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.Data;
-import org.hibernate.annotations.Type;
+import org.hibernate.Length;
 import org.hibernate.envers.Audited;
 
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Lob;
 import java.util.UUID;
 
 @Entity(name = "shib_configuration_prop")
@@ -31,8 +30,7 @@ public class ShibConfigurationProperty {
     @Convert(converter = EmptyStringToNullConverter.class)
     String defaultValue;
 
-    @Lob
-    @Type(type = "org.hibernate.type.TextType")
+    @Column(name = "description", length = Length.LOB_DEFAULT)
     @Convert(converter = EmptyStringToNullConverter.class, disableConversion = true)
     String description;
 

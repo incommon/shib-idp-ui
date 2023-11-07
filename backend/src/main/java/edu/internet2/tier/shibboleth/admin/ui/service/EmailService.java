@@ -1,6 +1,7 @@
 package edu.internet2.tier.shibboleth.admin.ui.service;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
+
 import java.util.Locale;
 
 /**

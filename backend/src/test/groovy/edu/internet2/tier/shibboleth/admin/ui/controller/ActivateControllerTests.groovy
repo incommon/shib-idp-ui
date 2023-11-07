@@ -3,6 +3,7 @@ package edu.internet2.tier.shibboleth.admin.ui.controller
 import com.fasterxml.jackson.databind.ObjectMapper
 import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
 import edu.internet2.tier.shibboleth.admin.ui.domain.EntityDescriptor
+import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEventType
 import edu.internet2.tier.shibboleth.admin.ui.domain.oidc.DynamicRegistrationInfo
 import edu.internet2.tier.shibboleth.admin.ui.domain.oidc.GrantType
 import edu.internet2.tier.shibboleth.admin.ui.exception.ForbiddenException
@@ -16,14 +17,14 @@ import edu.internet2.tier.shibboleth.admin.ui.security.repository.DynamicRegistr
 import edu.internet2.tier.shibboleth.admin.ui.service.DynamicRegistrationService
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityDescriptorService
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityService
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import edu.internet2.tier.shibboleth.admin.util.EntityDescriptorConversionUtils
+import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import spock.lang.Subject
-
-import javax.transaction.Transactional
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -33,6 +34,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ActivateControllerTests extends AbstractBaseDataJpaTest {
     @Subject
     def controller
+
+    @Autowired
+    private IBeaconDataService service
 
     @Autowired
     ObjectMapper mapper
@@ -114,9 +118,9 @@ class ActivateControllerTests extends AbstractBaseDataJpaTest {
         entityManager.clear()
 
         EntityDescriptor entityDescriptor = new EntityDescriptor(resourceId: 'uuid-1', entityID: 'eid1', serviceProviderName: 'sp1', serviceEnabled: false, idOfOwner: 'AAA')
-        entityDescriptor = entityDescriptorRepository.save(entityDescriptor)
+        def edRep = entDescriptorService.createNew(entityDescriptor)
 
-        defaultEntityDescriptorResourceId = entityDescriptor.getResourceId()
+        defaultEntityDescriptorResourceId = edRep.id
 
         def dynReg = new DynamicRegistrationInfo(resourceId: 'uuid-1', enabled: false, idOfOwner: "AAA", applicationType: 'apptype',
                 approved: true, contacts: 'contacts', jwks: 'jwks', logoUri: 'logouri', policyUri: 'policyuri',
@@ -145,6 +149,8 @@ class ActivateControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ForbiddenException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_ENABLED.name()) == null
     }
 
     @WithMockUser(value = "DUser", roles = ["USER"])
@@ -156,10 +162,17 @@ class ActivateControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ForbiddenException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_ENABLED.name()) == null
     }
 
     @WithMockUser(value = "DUser", roles = ["USER"])
     def 'non-owner group cannot activate entity descriptor'() {
+        given:
+        EntityDescriptor ed = entityDescriptorRepository.findByResourceId(defaultEntityDescriptorResourceId)
+        ed.setIdOfOwner('AAA')
+        entityDescriptorRepository.saveAndFlush(ed)
+
         expect:
         try {
             mockMvc.perform(patch("/api/activate/entityDescriptor/" + defaultEntityDescriptorResourceId + "/enable"))
@@ -167,6 +180,8 @@ class ActivateControllerTests extends AbstractBaseDataJpaTest {
         catch (Exception e) {
             e instanceof ForbiddenException
         }
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_ENABLED.name()) == null
     }
 
 //    @WithMockAdmin
@@ -196,6 +211,8 @@ class ActivateControllerTests extends AbstractBaseDataJpaTest {
         result.andExpect(status().isOk())
               .andExpect(jsonPath("\$.id").value(defaultEntityDescriptorResourceId))
               .andExpect(jsonPath("\$.serviceEnabled").value(true))
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_ENABLED.name()).longValue() == 1
     }
 
 //    @WithMockUser(value = "AUser", roles = ["USER"])
@@ -231,5 +248,7 @@ class ActivateControllerTests extends AbstractBaseDataJpaTest {
         result.andExpect(status().isOk())
               .andExpect(jsonPath("\$.id").value('uuid-2'))
               .andExpect(jsonPath("\$.serviceEnabled").value(true))
+
+        service.getBeaconEvents().get(BeaconEventType.METADATA_SOURCE_ENABLED.name()).longValue() == 1
     }
 }

@@ -15,13 +15,13 @@
             "title": "label.group-description",
             "description": "tooltip.group-description",
             "type": "string",
-            "minLength": 1,
             "maxLength": 255
         },
         "validationRegex": {
             "title": "label.url-validation-regex",
             "description": "tooltip.url-validation-regex",
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
         },
         "approversList": {
             "title": "label.approvers-list",

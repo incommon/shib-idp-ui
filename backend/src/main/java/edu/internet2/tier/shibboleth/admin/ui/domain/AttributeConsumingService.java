@@ -1,15 +1,15 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import lombok.EqualsAndHashCode;
 import org.hibernate.envers.Audited;
 import org.opensaml.core.xml.XMLObject;
 import org.opensaml.core.xml.schema.XSBooleanValue;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.OrderColumn;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,12 +38,12 @@ public class AttributeConsumingService extends AbstractXMLObject implements org.
     private List<RequestedAttribute> requestedAttributes = new ArrayList<>();
 
     @Override
-    public int getIndex() {
+    public Integer getIndex() {
         return acsIndex;
     }
 
     @Override
-    public void setIndex(int index) {
+    public void setIndex(Integer index) {
         this.acsIndex = index;
     }
 

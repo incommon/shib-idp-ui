@@ -112,12 +112,14 @@ class IncommonJPAMetadataResolverServiceImplTests extends AbstractBaseDataJpaTes
             }
 
             if (!metadataResolverRepository.findAll().iterator().hasNext()) {
-                //Generate and test edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.FileBackedHttpMetadataResolver. Add more as
-                // we implement them
-                metadataResolverRepository.save(new TestObjectGenerator(attributeUtility).fileBackedHttpMetadataResolver())
+                // TODO Add more as we implement new types
+                //Generate and test edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.FileBackedHttpMetadataResolver.
+                edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.MetadataResolver mr = new TestObjectGenerator(attributeUtility).fileBackedHttpMetadataResolver()
+                metadataResolverRepository.save(mr)
 
                 // Generate and test edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.DynamicHttpMetadataResolver.
-                metadataResolverRepository.save(new TestObjectGenerator(attributeUtility).dynamicHttpMetadataResolver())
+                mr = new TestObjectGenerator(attributeUtility).dynamicHttpMetadataResolver()
+                metadataResolverRepository.save(mr)
 
                 // Generate and test edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.LocalDynamicMetadataResolver.
                 metadataResolverRepository.save(new TestObjectGenerator(attributeUtility).localDynamicMetadataResolver())

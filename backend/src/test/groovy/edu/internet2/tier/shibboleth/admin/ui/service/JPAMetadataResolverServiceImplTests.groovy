@@ -28,8 +28,8 @@ import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.util.AttributeUtility
 import groovy.xml.DOMBuilder
 import groovy.xml.MarkupBuilder
-import net.shibboleth.ext.spring.resource.ResourceHelper
-import net.shibboleth.utilities.java.support.resolver.CriteriaSet
+import net.shibboleth.shared.resolver.CriteriaSet
+import net.shibboleth.shared.spring.resource.ResourceHelper
 import org.opensaml.core.criterion.EntityIdCriterion
 import org.opensaml.saml.common.xml.SAMLConstants
 import org.opensaml.saml.metadata.resolver.MetadataResolver

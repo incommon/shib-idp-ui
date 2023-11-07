@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Form from 'react-bootstrap/Form';
 import Translate from '../../i18n/components/translate';
 import FormattedDate from '../../core/components/FormattedDate';
@@ -13,7 +13,7 @@ import { MetadataConfiguration } from '../../metadata/component/MetadataConfigur
 import { Schema } from '../../form/Schema';
 
 import definition from '../hoc/DynamicConfigurationDefinition';
-import { useSelectDynamicRegistrationQuery } from '../../store/dynamic-registration/DynamicRegistrationSlice';
+import { useSelectDynamicRegistrationQuery } from '../../store/dynamic-registration/DynamicRegistrationApi';
 import { DynamicRegistrationActions } from '../hoc/DynamicRegistrationActions';
 import { useCanEnable, useIsAdmin } from '../../core/user/UserContext';
 import { GroupsProvider } from '../../admin/hoc/GroupsProvider';
@@ -21,12 +21,12 @@ import { GroupsProvider } from '../../admin/hoc/GroupsProvider';
 export function DynamicRegistrationDetail () {
 
     const { id } = useParams();
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const { data: detail } = useSelectDynamicRegistrationQuery({id});
 
     const edit = (section) => {
-        history.push(`/dynamic-registration/${id}/edit`);
+        navigate(`/dynamic-registration/${id}/edit`);
     };
 
     const isAdmin = useIsAdmin();

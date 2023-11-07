@@ -1,13 +1,12 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
+import org.hibernate.Length;
 import org.hibernate.envers.Audited;
 
 import javax.annotation.Nullable;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Lob;
 
 @Entity
 @EqualsAndHashCode(callSuper = true)
@@ -17,9 +16,7 @@ public class Description extends AbstractXMLObject implements org.opensaml.saml.
     @Column(name = "descriptionXMLLang")
     private String xmlLang;
 
-    @Column(name = "descriptionValue")
-    @Lob
-    @Type(type = "org.hibernate.type.TextType")
+    @Column(name = "descriptionValue", length = Length.LOB_DEFAULT)
     private String value;
 
     @Nullable

@@ -1,9 +1,9 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
 
 @Entity(name = "DigestMethod") // for backwards compatibility instead of dealing with renaming the table
 @EqualsAndHashCode(callSuper = true)

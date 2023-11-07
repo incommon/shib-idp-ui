@@ -10,7 +10,8 @@ import edu.internet2.tier.shibboleth.admin.ui.security.repository.OwnershipRepos
 import edu.internet2.tier.shibboleth.admin.ui.security.service.GroupServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.service.CustomEntityAttributesDefinitionServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.service.IndexWriterService
-import net.shibboleth.ext.spring.resource.ResourceHelper
+import jakarta.persistence.EntityManager
+import net.shibboleth.shared.spring.resource.ResourceHelper
 import net.shibboleth.utilities.java.support.component.ComponentInitializationException
 import org.apache.lucene.document.Document
 import org.apache.lucene.document.Field
@@ -23,20 +24,30 @@ import org.opensaml.saml.metadata.resolver.impl.ResourceBackedMetadataResolver
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.SpringBootConfiguration
+import org.springframework.boot.actuate.endpoint.annotation.Selector
+import org.springframework.boot.actuate.health.DefaultHealthContributorRegistry
+import org.springframework.boot.actuate.health.Health
+import org.springframework.boot.actuate.health.HealthComponent
+import org.springframework.boot.actuate.health.HealthEndpoint
+import org.springframework.boot.actuate.health.HealthEndpointGroup
+import org.springframework.boot.actuate.health.HealthEndpointGroups
+import org.springframework.boot.actuate.health.Status
+import org.springframework.boot.actuate.info.InfoContributor
+import org.springframework.boot.actuate.info.InfoEndpoint
 import org.springframework.boot.web.client.RestTemplateBuilder
 import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
 import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.AuditorAware
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.mail.javamail.JavaMailSenderImpl
 
-import javax.persistence.EntityManager
+import java.time.Duration
 
 /**
  * NOT A TEST - this is configuration FOR tests
  */
-@Configuration
+@SpringBootConfiguration
 class TestConfiguration {
     @Autowired
     IndexWriterService indexWriterService
@@ -133,6 +144,27 @@ class TestConfiguration {
             it.groupRepository = repo
             it.ownershipRepository = ownershipRepository
             return it
+        }
+    }
+
+    @Bean
+    public InfoEndpoint getInfoEndpoint() {
+        return new InfoEndpoint(new ArrayList<InfoContributor>());
+    }
+
+    @Bean
+    public HealthEndpoint getHealthEndpoint() {
+        return new HealthEndpoint(new DefaultHealthContributorRegistry(), new HealthEndpointGroups() {
+            @Override HealthEndpointGroup getPrimary() { return null }
+
+            @Override Set<String> getNames() { return null }
+
+            @Override HealthEndpointGroup get(String name) { return null }
+        }, Duration.ZERO.plusSeconds(1)) {
+            @Override
+            HealthComponent healthForPath(@Selector(match = Selector.Match.ALL_REMAINING) String... path) {
+                return new Health(new Status(""), new HashMap<String, Object>());
+            }
         }
     }
 }

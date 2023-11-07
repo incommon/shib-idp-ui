@@ -3,15 +3,15 @@ server:
   forward-headers-strategy: NATIVE
 spring:
   profiles:
-    include:
+    include: dev
 shibui:
   user-bootstrap-resource: file:/conf/users.csv
   roles: ROLE_ADMIN,ROLE_NONE,ROLE_USER,ROLE_ENABLE,ROLE_PONY
   pac4j-enabled: true
   pac4j:
     keystorePath: "/conf/samlKeystore.jks"
-    keystorePassword: "changeit"
-    privateKeyPassword: "changeit"
+    keystorePassword: "password"
+    privateKeyPassword: "password"
     serviceProviderEntityId: "https://unicon.net/test/shibui"
     serviceProviderMetadataPath: "/conf/sp-metadata.xml"
     identityProviderMetadataPath: "/conf/idp-metadata.xml"

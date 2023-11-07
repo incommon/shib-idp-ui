@@ -1,12 +1,12 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Transient;
 import lombok.EqualsAndHashCode;
 import org.hibernate.envers.Audited;
 import org.opensaml.core.xml.schema.XSBooleanValue;
 
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
-import javax.persistence.Transient;
 
 @Entity
 @EqualsAndHashCode(callSuper = true)

@@ -9,6 +9,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Group;
 import java.util.List;
 
 public interface IGroupService {
+    default void clearAllForTesting() {};
 
     Group createGroup(Group group) throws GroupExistsConflictException, InvalidGroupRegexException;
 

@@ -1,5 +1,9 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import lombok.EqualsAndHashCode;
 import org.hibernate.envers.Audited;
 import org.opensaml.core.xml.XMLObject;
@@ -17,10 +21,6 @@ import org.opensaml.xmlsec.signature.X509Data;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.OneToMany;
-import javax.persistence.OrderColumn;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -99,7 +99,7 @@ public class KeyInfo extends AbstractXMLObject implements org.opensaml.xmlsec.si
     @Nonnull
     @Override
     public List<X509Data> getX509Datas() {
-        return Arrays.asList(this.xmlObjects.stream().filter(i -> i instanceof X509Data).toArray(X509Data[]::new));
+        return new X509ArrayList(this, Arrays.asList(this.xmlObjects.stream().filter(i -> i instanceof X509Data).toArray(X509Data[]::new)));
     }
 
     public void addX509Data(edu.internet2.tier.shibboleth.admin.ui.domain.X509Data x509Data) {
@@ -133,7 +133,13 @@ public class KeyInfo extends AbstractXMLObject implements org.opensaml.xmlsec.si
     @Nonnull
     @Override
     public List<EncryptedKey> getEncryptedKeys() {
-        return Collections.emptyList();
+        ArrayList<EncryptedKey> result = new ArrayList<>();
+        for (XMLObject obj : getXMLObjects()) {
+            if (obj instanceof EncryptedKey) {
+                result.add((EncryptedKey) obj);
+            }
+        }
+        return result;
     }
 
     @Nullable
@@ -148,5 +154,20 @@ public class KeyInfo extends AbstractXMLObject implements org.opensaml.xmlsec.si
         }
 
         return children;
+    }
+}
+
+class X509ArrayList extends ArrayList<X509Data> {
+    private KeyInfo parentRef;
+
+    public X509ArrayList(KeyInfo ref, List<X509Data> addlist) {
+        super(addlist);
+        this.parentRef = ref;
+    }
+
+    @Override
+    public boolean add(X509Data data) {
+        parentRef.addX509Data((edu.internet2.tier.shibboleth.admin.ui.domain.X509Data) data);
+        return super.add(data);
     }
 }

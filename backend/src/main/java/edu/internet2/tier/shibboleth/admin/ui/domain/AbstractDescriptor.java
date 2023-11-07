@@ -1,9 +1,10 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.OneToOne;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Type;
 import org.hibernate.envers.Audited;
-import org.joda.time.DateTime;
 import org.opensaml.core.xml.XMLObject;
 import org.opensaml.saml.saml2.common.CacheableSAMLObject;
 import org.opensaml.saml.saml2.common.TimeBoundSAMLObject;
@@ -11,11 +12,10 @@ import org.opensaml.xmlsec.signature.SignableXMLObject;
 import org.opensaml.xmlsec.signature.Signature;
 
 import javax.annotation.Nullable;
-import javax.persistence.CascadeType;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.OneToOne;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @MappedSuperclass
@@ -24,8 +24,7 @@ import java.util.List;
 public abstract class AbstractDescriptor extends AbstractAttributeExtensibleXMLObject implements CacheableSAMLObject, TimeBoundSAMLObject, SignableXMLObject {
     private Long cacheDuration;
 
-    @Type(type = "org.jadira.usertype.dateandtime.joda.PersistentDateTime")
-    private DateTime validUntil;
+    private LocalDateTime validUntil;
 
     private boolean isSigned;
 
@@ -39,7 +38,7 @@ public abstract class AbstractDescriptor extends AbstractAttributeExtensibleXMLO
         if (null == validUntil) {
             return true;
         }
-        return new DateTime().isBefore(this.validUntil);
+        return LocalDateTime.now().isBefore(this.validUntil);
     }
 
     @Override
@@ -58,12 +57,12 @@ public abstract class AbstractDescriptor extends AbstractAttributeExtensibleXMLO
 
     @Override
     public Instant getValidUntil() {
-        return null == validUntil ? null : Instant.ofEpochMilli(validUntil.getMillis());
+        return null == validUntil ? null : this.validUntil.toInstant(ZoneOffset.UTC);
     }
 
     @Override
     public void setValidUntil(Instant validUntilInstant) {
-        this.validUntil = new DateTime(validUntilInstant.toEpochMilli());
+        this.validUntil = validUntilInstant == null ? null : LocalDateTime.ofInstant(validUntilInstant, ZoneOffset.UTC);
     }
 
     @Override

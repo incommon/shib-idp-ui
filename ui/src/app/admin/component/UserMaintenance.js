@@ -12,11 +12,14 @@ import { useCurrentUser } from '../../core/user/UserContext';
 
 import { GroupsProvider } from '../hoc/GroupsProvider';
 import { useTranslator } from '../../i18n/hooks';
+import Spinner from '../../core/components/Spinner';
 
-export default function UserMaintenance({ users, roles, loading, onDeleteUser, onChangeUserRole, onChangeUserGroup }) {
+export default function UserMaintenance({ users, roles, loading, onDeleteUser, onChangeUserRole, onChangeUserGroup, updating = [] }) {
 
     const currentUser = useCurrentUser();
     const translator = useTranslator();
+
+    const isUpdating = React.useCallback((username) => updating.find(u => u === username), [updating]);
 
     return (
         <div className="table-responsive mt-3 provider-list">
@@ -41,19 +44,26 @@ export default function UserMaintenance({ users, roles, loading, onDeleteUser, o
                                         <td className="align-middle">{user.firstName} {user.lastName}</td>
                                         <td className="align-middle">{user.emailAddress}</td>
                                         <td className="align-middle">
-                                            <label htmlFor={`role-${user.username}`} className="sr-only"><Translate value="action.user-role">User role</Translate></label>
-                                            <Form.Select
-                                                id={`role-${user.username}`}
-                                                name={`role-${user.username}`}
-                                                className="form-control"
-                                                onChange={(event) => onChangeUserRole({user, role: event.target.value})}
-                                                defaultValue={user.role}
-                                                disabled={loading || currentUser.username === user.username}
-                                                disablevalidation="true">
-                                                {roles.map((role, ridx) => (
-                                                    <option key={role} value={role}>{role}</option>
-                                                ))}
-                                            </Form.Select>
+                                            <span className="d-flex align-items-center">
+                                                <label htmlFor={`role-${user.username}`} className="sr-only">
+                                                    <Translate value="action.user-role">User role</Translate>
+                                                </label>
+                                                <Form.Select
+                                                    id={`role-${user.username}`}
+                                                    name={`role-${user.username}`}
+                                                    className="form-control"
+                                                    onChange={(event) => onChangeUserRole({user, role: event.target.value})}
+                                                    value={user.role}
+                                                    disabled={ isUpdating(user.username) || loading || currentUser.username === user.username}
+                                                    disablevalidation="true">
+                                                    {roles.map((role, ridx) => (
+                                                        <option key={role} value={role}>{role}</option>
+                                                    ))}
+                                                </Form.Select>
+                                                <span className={`${isUpdating(user.username) ? 'visible' : 'invisible' } d-flex justify-content-center text-primary ms-2`}>
+                                                    <Spinner size="1x" />
+                                                </span>
+                                            </span>
                                         </td>
                                         <td className="align-middle">
                                             <OverlayTrigger

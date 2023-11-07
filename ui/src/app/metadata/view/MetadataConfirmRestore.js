@@ -50,8 +50,8 @@ export function MetadataConfirmRestore () {
                                                 <p><Translate value="message.restoring-this-version-will-copy" params={{ date: formatter(metadata.modifiedDate, true) }}>
                                                     Restoring this version will copy the Version ( date ) configuration and create a new Version from the selected version settings. You can then edit the configuration before saving the new version.</Translate>
                                                 </p>
-                                                <Link className="btn btn-light me-2" to={`../../configuration/history`}><Translate value="action.cancel">Cancel</Translate></Link>
-                                                <Link className="btn btn-primary" to={`./common/edit`}><Translate value="action.restore">Restore</Translate></Link>
+                                                <Link className="btn btn-light me-2" to={`../configuration/history`}><Translate value="action.cancel">Cancel</Translate></Link>
+                                                <Link className="btn btn-primary" to={`./edit`}><Translate value="action.restore">Restore</Translate></Link>
                                             </div>
                                         </div>
                                     </div>

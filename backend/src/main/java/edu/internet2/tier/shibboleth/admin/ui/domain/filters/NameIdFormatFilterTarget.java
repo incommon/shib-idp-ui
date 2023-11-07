@@ -3,12 +3,11 @@ package edu.internet2.tier.shibboleth.admin.ui.domain.filters;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import edu.internet2.tier.shibboleth.admin.ui.domain.AbstractAuditable;
+import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.hibernate.envers.AuditOverride;
 import org.hibernate.envers.Audited;
-
-import javax.persistence.Entity;
 
 @Entity
 @EqualsAndHashCode(callSuper = true)

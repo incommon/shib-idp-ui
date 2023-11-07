@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useParams } from 'react-router';
 import Spinner from '../../core/components/Spinner';
-import { useLazySelectSourceQuery } from '../../store/metadata/SourceSlice';
+import { useLazySelectSourceQuery } from '../../store/metadata/SourceApi';
 import { useMetadataEntity } from '../hooks/api';
 
 export const MetadataTypeContext = React.createContext();

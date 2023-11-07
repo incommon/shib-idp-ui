@@ -1,35 +1,35 @@
 package edu.internet2.tier.shibboleth.admin.ui.configuration;
 
 import edu.internet2.tier.shibboleth.admin.ui.envers.EnversVersionServiceSupport;
+import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository;
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityDescriptorService;
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityDescriptorVersionService;
 import edu.internet2.tier.shibboleth.admin.ui.service.EnversEntityDescriptorVersionService;
 import edu.internet2.tier.shibboleth.admin.ui.service.EnversMetadataResolverVersionService;
 import edu.internet2.tier.shibboleth.admin.ui.service.MetadataResolverVersionService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
-@Configuration
+@SpringBootConfiguration
 public class EntitiesVersioningConfiguration {
 
     @PersistenceContext
     private EntityManager entityManager;
 
     @Bean
-    public EntityDescriptorVersionService entityDescriptorVersionService(EntityDescriptorService entityDescriptorService) {
-        return new EnversEntityDescriptorVersionService(enversVersionServiceSupport(), entityDescriptorService);
+    public EntityDescriptorVersionService entityDescriptorVersionService(EntityDescriptorService entityDescriptorService, EntityDescriptorRepository repo) {
+        return new EnversEntityDescriptorVersionService(enversVersionServiceSupport(repo), entityDescriptorService);
     }
 
     @Bean
-    public MetadataResolverVersionService metadataResolverVersionService() {
-        return new EnversMetadataResolverVersionService(enversVersionServiceSupport());
+    public MetadataResolverVersionService metadataResolverVersionService(EntityDescriptorRepository repo) {
+        return new EnversMetadataResolverVersionService(enversVersionServiceSupport(repo));
     }
 
     @Bean
-    public EnversVersionServiceSupport enversVersionServiceSupport() {
-        return new EnversVersionServiceSupport(entityManager);
+    public EnversVersionServiceSupport enversVersionServiceSupport(EntityDescriptorRepository repo) {
+        return new EnversVersionServiceSupport(entityManager, repo);
     }
 }

@@ -4,7 +4,7 @@ spring:
   datasource:
     platform: sqlserver
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
-    url: jdbc:sqlserver://db:1433
+    url: jdbc:sqlserver://db:1433;encrypt=true;trustServerCertificate=true;
     username: sa
     password: Password1
   jpa:

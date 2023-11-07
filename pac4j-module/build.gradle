@@ -6,13 +6,12 @@ plugins {
     id 'io.freefair.lombok'
 }
 
-sourceCompatibility = 11
-targetCompatibility = 11
+sourceCompatibility = 17
+targetCompatibility = 17
 
 bootJar.enabled = false
 
 repositories {
-    jcenter()
     mavenCentral()
     maven {
         url 'https://build.shibboleth.net/nexus/content/groups/public'
@@ -21,6 +20,10 @@ repositories {
     maven {  // for the springboot plugin
         url "https://plugins.gradle.org/m2/"
     }
+}
+
+configurations {
+    testCompile
 }
 
 test {
@@ -33,30 +36,39 @@ dependencyManagement {
     }
 }
 
-generateLombokConfig.enabled = false
-
 dependencies {
     compileOnly project(':backend')
+    compileOnly "jakarta.servlet:jakarta.servlet-api:6.0.0"
 
-    compile "org.pac4j:spring-security-pac4j:${project.'pac4jSpringSecurityVersion'}"
-    compile "org.pac4j:pac4j-core:${project.'pac4JVersion'}"
-    compile "org.pac4j:pac4j-http:${project.'pac4JVersion'}"
-    compile "org.pac4j:pac4j-saml:${project.'pac4JVersion'}", {
+    ['starter-web', 'starter-data-jpa', 'starter-security', 'starter-actuator', 'devtools', 'starter-webflux', 'starter-thymeleaf', 'starter-mail', 'starter-validation'].each {
+        compileOnly "org.springframework.boot:spring-boot-${it}"
+    }
+
+    implementation "org.pac4j:spring-security-pac4j:${project.'pac4jSpringSecurityVersion'}"
+    implementation "org.pac4j:pac4j-core:${project.'pac4JVersion'}"
+    implementation "org.pac4j:pac4j-http:${project.'pac4JVersion'}"
+    implementation "org.pac4j:pac4j-saml:${project.'pac4JVersion'}", {
         // opensaml libraries are provided
         exclude group: 'org.opensaml'
         exclude group: 'commons-collections'
+        exclude group: 'com.beust'
     }
     // But we do need this opensaml lib that wasn't provided
     implementation "org.opensaml:opensaml-storage-impl:${project.'opensamlVersion'}"
-    compile "org.apache.commons:commons-collections4:${project.'commonsCollections4Version'}"
+    implementation "org.apache.commons:commons-collections4:${project.'commonsCollections4Version'}"
+    // As listed by - https://github.com/pac4j/spring-security-pac4j/wiki/Dependencies
+    implementation "org.pac4j:jakartaee-pac4j:7.1.0"
 
+    testImplementation "jakarta.servlet:jakarta.servlet-api:6.0.0"
+    testImplementation project(':backend')
 
-    testCompile project(':backend')
-    testCompile "org.opensaml:opensaml-saml-api:${project.'opensamlVersion'}"
-
-    testCompile "org.springframework.boot:spring-boot-starter-test:${project.'springbootVersion'}"
-    compile 'org.codehaus.groovy:groovy-all:3.0.10'
-    testImplementation platform("org.spockframework:spock-bom:2.1-groovy-3.0")
+    testImplementation "org.springframework.boot:spring-boot-starter-data-jpa"
+    testImplementation "org.opensaml:opensaml-saml-api:${project.'opensamlVersion'}"
+    testImplementation "org.springframework.boot:spring-boot-starter-test:${project.'springbootVersion'}", {
+        exclude group: 'org.ow2.asm'
+    }
+    testImplementation "org.apache.groovy:groovy-all:${project.'groovyVersion'}"
+    testImplementation platform("org.spockframework:spock-bom:2.3-groovy-4.0")
     testImplementation "org.spockframework:spock-core"
     testImplementation "org.spockframework:spock-spring"
 

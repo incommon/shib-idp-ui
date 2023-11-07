@@ -33,11 +33,6 @@ class MetadataResolverConverterServiceImplTests extends AbstractBaseDataJpaTest 
     @TestConfiguration
     private static class MRCSILocalConfig {
         @Bean
-        DirectoryService directoryService() {
-            return new DirectoryServiceImpl()
-        }
-
-        @Bean
         MetadataResolverConverterServiceImpl metadataResolverConverterServiceImpl(IndexWriterService indexWriterService, OpenSamlObjects openSamlObjects) {
             return new MetadataResolverConverterServiceImpl().with {
                 it.indexWriterService = indexWriterService

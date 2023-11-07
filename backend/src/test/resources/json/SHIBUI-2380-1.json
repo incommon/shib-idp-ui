@@ -40,13 +40,13 @@
         "name": "mockClientSecret",
         "value": "mockClientSecretValue",
         "type": "both",
-        "elementType": "clientSecret"
+        "elementType": "jwksUri"
       },
       {
         "value": "mockClientSecretValue",
         "name": "mockClientSecretKeyReference",
         "type": "both",
-        "elementType": "clientSecretRef"
+        "elementType": "jwksUri"
       }
     ]
   },

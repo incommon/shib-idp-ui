@@ -20,6 +20,7 @@ export function PropertySelector ({ properties, options, onAddProperties }) {
             }
             const cat = {category: item, propertyName: item, isCategory: true};
             const catSelected = selected.some(s => s.propertyName === item);
+            const sorted = orderBy(grouped[item], 'propertyName');
             return (
                 <Fragment key={item}>
                     {index !== 0 && <Menu.Divider />}
@@ -32,7 +33,7 @@ export function PropertySelector ({ properties, options, onAddProperties }) {
                                 {item} - Add all
                         </MenuItem>
                     </Menu.Header>
-                    {grouped[item].map((i) => {
+                    {sorted.map((i) => {
                         if (!properties.some((p) => p.propertyName === i.propertyName)) {
                             index = index + 1;
                             const item =

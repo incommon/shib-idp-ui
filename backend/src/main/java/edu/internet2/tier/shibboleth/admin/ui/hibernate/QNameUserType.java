@@ -66,6 +66,15 @@ public class QNameUserType implements UserType {
         return x.hashCode();
     }
 
+    @Override
+    public Object nullSafeGet(ResultSet rs, int position, SharedSessionContractImplementor session, Object owner) throws SQLException {
+        final String str = rs.getString(position);
+        if (rs.wasNull()) {
+            return null;
+        }
+        return convertFromString(str);
+    }
+
     /**
      * Not mutable
      */
@@ -109,6 +118,11 @@ public class QNameUserType implements UserType {
      */
     public Object replace(Object original, Object target, Object owner) throws HibernateException {
         return original;
+    }
+
+    @Override
+    public int getSqlType() {
+        return Types.VARCHAR;
     }
 
     /**

@@ -8,8 +8,13 @@ import edu.internet2.tier.shibboleth.admin.ui.configuration.CustomPropertiesConf
 import edu.internet2.tier.shibboleth.admin.ui.configuration.SearchConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.ShibUIConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.StringTrimModule
+import edu.internet2.tier.shibboleth.admin.ui.controller.support.RestControllersSupport
 import edu.internet2.tier.shibboleth.admin.ui.opensaml.OpenSamlObjects
+import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconConfigurationRepository
+import edu.internet2.tier.shibboleth.admin.ui.repository.BeaconEventRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository
+import edu.internet2.tier.shibboleth.admin.ui.repository.FilterRepository
+import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.model.listener.GroupUpdatedEntityListener
 import edu.internet2.tier.shibboleth.admin.ui.security.model.listener.UserUpdatedEntityListener
 import edu.internet2.tier.shibboleth.admin.ui.security.permission.IShibUiPermissionEvaluator
@@ -17,26 +22,43 @@ import edu.internet2.tier.shibboleth.admin.ui.security.permission.ShibUiPermissi
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.DynamicRegistrationInfoRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.GroupsRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.repository.OwnershipRepository
+import edu.internet2.tier.shibboleth.admin.ui.security.repository.RoleRepository
 import edu.internet2.tier.shibboleth.admin.ui.security.service.GroupServiceForTesting
 import edu.internet2.tier.shibboleth.admin.ui.security.service.GroupServiceImpl
+import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService
+import edu.internet2.tier.shibboleth.admin.ui.service.BeaconDataServiceImpl
+import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryService
+import edu.internet2.tier.shibboleth.admin.ui.service.DirectoryServiceImpl
+import edu.internet2.tier.shibboleth.admin.ui.service.IBeaconDataService
 import edu.internet2.tier.shibboleth.admin.ui.service.JPAEntityServiceImpl
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.util.AttributeUtility
 import edu.internet2.tier.shibboleth.admin.util.ModelRepresentationConversions
+import org.springframework.boot.SpringBootConfiguration
+import org.springframework.boot.actuate.endpoint.annotation.Selector
+import org.springframework.boot.actuate.health.DefaultHealthContributorRegistry
+import org.springframework.boot.actuate.health.Health
+import org.springframework.boot.actuate.health.HealthComponent
+import org.springframework.boot.actuate.health.HealthEndpoint
+import org.springframework.boot.actuate.health.HealthEndpointGroup
+import org.springframework.boot.actuate.health.HealthEndpointGroups
+import org.springframework.boot.actuate.health.Status
+import org.springframework.boot.actuate.info.InfoContributor
+import org.springframework.boot.actuate.info.InfoEndpoint
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.ComponentScan
-import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder
 
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL
 
-@Configuration
+@SpringBootConfiguration
 @Import([ShibUIConfiguration.class, CustomPropertiesConfiguration.class, SearchConfiguration.class])
 @ComponentScan(basePackages=[ "edu.internet2.tier.shibboleth.admin.ui.service", "edu.internet2.tier.shibboleth.admin.ui.security.service",
                               "edu.internet2.tier.shibboleth.admin.ui.security.model.listener"])
@@ -48,7 +70,7 @@ class BaseDataJpaTestConfiguration {
 
     @Bean
     @Primary
-    GroupServiceForTesting groupServiceForTesting(GroupsRepository groupRepo, OwnershipRepository ownershipRepository) {
+    IGroupService groupServiceForTesting(GroupsRepository groupRepo, OwnershipRepository ownershipRepository) {
         GroupServiceForTesting result = new GroupServiceForTesting(new GroupServiceImpl().with {
             it.groupRepository = groupRepo
             it.ownershipRepository = ownershipRepository
@@ -111,7 +133,49 @@ class BaseDataJpaTestConfiguration {
     }
 
     @Bean
-    public IShibUiPermissionEvaluator shibUiPermissionEvaluator(DynamicRegistrationInfoRepository driRepo, EntityDescriptorRepository entityDescriptorRepository, UserService userService) {
+    IShibUiPermissionEvaluator shibUiPermissionEvaluator(DynamicRegistrationInfoRepository driRepo, EntityDescriptorRepository entityDescriptorRepository, UserService userService) {
         return new ShibUiPermissionDelegate(driRepo, entityDescriptorRepository, userService);
+    }
+
+    @Bean
+    DirectoryService directoryService() {
+        return new DirectoryServiceImpl("/tmp/shibui-cache")
+    }
+
+    @Bean
+    public RestControllersSupport restControllersSupport(MetadataResolverRepository resolverRepository) {
+        return new RestControllersSupport().with {
+            it.resolverRepository = resolverRepository
+            it
+        }
+    }
+
+    @Bean
+    InfoEndpoint getInfoEndpoint() {
+        return new InfoEndpoint(new ArrayList<InfoContributor>());
+    }
+
+    @Bean
+    HealthEndpoint getHealthEndpoint() {
+        return new HealthEndpoint(new DefaultHealthContributorRegistry(), new HealthEndpointGroups() {
+            @Override HealthEndpointGroup getPrimary() { return null }
+
+            @Override Set<String> getNames() { return null }
+
+            @Override HealthEndpointGroup get(String name) { return null }
+        }, Duration.ZERO) {
+            @Override
+            HealthComponent healthForPath(@Selector(match = Selector.Match.ALL_REMAINING) String... path) {
+                return new Health(new Status(""), new HashMap<String, Object>());
+            }
+        }
+    }
+
+    @Bean
+    IBeaconDataService getBeaconDataService(InfoEndpoint info, EntityDescriptorRepository entityDescriptorRepository, MetadataResolverRepository metadataResolverRepository, FilterRepository filterRepository,
+                                            GroupsRepository groupsRepository, RoleRepository roleRepository, BeaconConfigurationRepository beaconConfigurationRepository,
+                                            UserService userService, HealthEndpoint healthEndpoint, BeaconEventRepository beaconEventRepository) {
+        BeaconDataServiceImpl result = new BeaconDataServiceImpl("SHIBUI_UNIT_TESTS", info, "NA", entityDescriptorRepository, metadataResolverRepository, filterRepository, groupsRepository, roleRepository, beaconConfigurationRepository, userService, healthEndpoint, beaconEventRepository);
+        return result;
     }
 }

@@ -9,6 +9,7 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFil
 import edu.internet2.tier.shibboleth.admin.ui.domain.filters.EntityAttributesFilterTarget
 import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.MetadataResolver
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
+import jakarta.persistence.EntityManager
 import org.hibernate.envers.AuditReaderFactory
 import org.hibernate.envers.query.AuditQuery
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,8 +20,6 @@ import org.springframework.test.context.ContextConfiguration
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.DefaultTransactionDefinition
 import spock.lang.Specification
-
-import javax.persistence.EntityManager
 
 /**
  * Testing metadata resolvers basic versioning by envers is functioning.
@@ -64,7 +63,7 @@ class MetadataResolverEntityBasicEnversVersioningTests extends Specification {
         metadataResolverHistory = resolverHistory()
 
         then:
-        metadataResolverHistory.size == 2
+        metadataResolverHistory.size() == 2
     }
 
     private resolverHistory() {

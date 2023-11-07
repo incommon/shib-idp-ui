@@ -3,14 +3,13 @@ package edu.internet2.tier.shibboleth.admin.ui.service
 import com.opencsv.CSVReader
 import edu.internet2.tier.shibboleth.admin.ui.domain.shib.properties.ShibConfigurationProperty
 import groovy.util.logging.Slf4j
+import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.context.event.ApplicationStartedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Component
-
-import javax.transaction.Transactional
 
 @Component
 @Slf4j
@@ -24,7 +23,7 @@ class ShibPropertiesBootstrap {
 
     @Transactional
     @EventListener
-    void bootstrapUsersAndRoles(ApplicationStartedEvent e) {
+    void bootstrapShibPropertiesList(ApplicationStartedEvent e) {
         log.info("Ensuring base Shibboleth properties configuration has loaded")
 
         Resource resource = new ClassPathResource('shib_configuration_prop.csv')
@@ -32,7 +31,7 @@ class ShibPropertiesBootstrap {
 
         // Read in the defaults in the configuration file
         new CSVReader(new InputStreamReader(resource.inputStream)).each { fields ->
-            def (resource_id,category,config_file,description,idp_version,module,module_version,note,default_value,property_name,property_type,selection_items,property_value) = fields
+            def (resource_id,category,config_file,description,idp_version,module,module_version,note,default_value,property_name,property_type,selection_items) = fields
             ShibConfigurationProperty prop = new ShibConfigurationProperty().with {
                 it.resourceId = resource_id
                 it.category = category

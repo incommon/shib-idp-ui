@@ -1,14 +1,14 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.oidc;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.AbstractXMLObject;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.envers.AuditOverride;
 import org.hibernate.envers.Audited;
 
 import javax.annotation.Nullable;
-import javax.persistence.Entity;
-import javax.persistence.Inheritance;
-import javax.persistence.InheritanceType;
 
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)

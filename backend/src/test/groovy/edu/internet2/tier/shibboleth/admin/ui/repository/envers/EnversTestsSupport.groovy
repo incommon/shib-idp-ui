@@ -6,13 +6,12 @@ import edu.internet2.tier.shibboleth.admin.ui.domain.resolvers.MetadataResolver
 import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository
 import edu.internet2.tier.shibboleth.admin.ui.repository.MetadataResolverRepository
 import edu.internet2.tier.shibboleth.admin.ui.service.EntityDescriptorService
+import jakarta.persistence.EntityManager
 import org.hibernate.envers.AuditReaderFactory
 import org.hibernate.envers.query.AuditEntity
 import org.hibernate.envers.query.AuditQuery
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.DefaultTransactionDefinition
-
-import javax.persistence.EntityManager
 
 import static org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW
 
@@ -41,12 +40,7 @@ class EnversTestsSupport {
         getRevisionHistoryForEntityType(em, EntityDescriptor, ed.resourceId)
     }
 
-    static updateAndGetRevisionHistoryOfMetadataResolver(MetadataResolver mr,
-                                                         MetadataResolverRepository mrr,
-                                                         Class < ? > type,
-                                                         PlatformTransactionManager
-                                                                 txMgr, EntityManager em) {
-
+    static updateAndGetRevisionHistoryOfMetadataResolver(MetadataResolver mr, MetadataResolverRepository mrr, Class < ? > type, PlatformTransactionManager txMgr, EntityManager em) {
         doInExplicitTransaction(txMgr) {
             mrr.save(mr)
         }

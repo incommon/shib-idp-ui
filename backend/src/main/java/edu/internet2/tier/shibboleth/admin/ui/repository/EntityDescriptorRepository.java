@@ -1,11 +1,13 @@
 package edu.internet2.tier.shibboleth.admin.ui.repository;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.EntityDescriptor;
+import edu.internet2.tier.shibboleth.admin.ui.domain.versioning.Version;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 
@@ -60,4 +62,9 @@ public interface EntityDescriptorRepository extends JpaRepository<EntityDescript
                    "   and e.approved = false")
     List<EntityDescriptorProjection> getEntityDescriptorsNeedingApproval(@Param("groupIds") List<String> groupIds);
 
+    @Query("SELECT COUNT(ed) FROM EntityDescriptor ed WHERE ed.serviceEnabled = true")
+    int getActiveEntityCount();
+
+    @Query(value = "select aud.rev, aud.modified_by, aud.modified_date from entity_descriptor_aud aud, entity_descriptor ed where ed.id=aud.id and ed.resource_id = :resourceId ", nativeQuery = true)
+    List<Map<String, Object>> findEntityDescriptorVersions(@Param("resourceId") String resourceId);
 }

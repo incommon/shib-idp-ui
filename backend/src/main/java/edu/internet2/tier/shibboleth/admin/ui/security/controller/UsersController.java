@@ -9,7 +9,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.tags.Tags;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -88,6 +88,13 @@ public class UsersController {
     public User getCurrentUser(Principal principal) {
         // TODO: fix this
         return userService.getCurrentUser();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    @GetMapping("/loginCount")
+    public int getDailyLoginCount() {
+        return userService.getDailyLoginCount();
     }
 
     @PreAuthorize("hasRole('ADMIN')")

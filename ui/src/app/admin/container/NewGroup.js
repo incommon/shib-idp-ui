@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Prompt, useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Translate from '../../i18n/components/translate';
 import { useGroups } from '../hooks';
 import { Schema } from '../../form/Schema';
@@ -11,9 +11,10 @@ import { createNotificationAction, NotificationTypes } from '../../store/notific
 import { useTranslator } from '../../i18n/hooks';
 import { BASE_PATH } from '../../App.constant';
 import { useDispatch } from 'react-redux';
+import { usePrompt } from '../../core/hooks/usePrompt';
 
 export function NewGroup({ groups }) {
-    const history = useHistory();
+    const navigate = useNavigate();
     const notifier = useDispatch();
     const translator = useTranslator();
 
@@ -39,19 +40,16 @@ export function NewGroup({ groups }) {
         gotoDetail();
     };
 
-    const gotoDetail = (state = null) => {
+    const gotoDetail = () => {
         setBlocking(false);
-        history.push(`/groups`, state);
+        setTimeout(() => navigate(`/groups`), 0);
     };
+
+    const prompt = usePrompt(blocking, `message.unsaved-editor`);
 
     return (
         <div className="container-fluid p-3">
-            <Prompt
-                when={blocking}
-                message={location =>
-                    `message.unsaved-editor`
-                }
-            />
+            {prompt}
             <section className="section" tabIndex="0">
                 <div className="section-header bg-info p-2 text-white">
                     <div className="row justify-content-between">
@@ -72,6 +70,7 @@ export function NewGroup({ groups }) {
                                     errors={errors}
                                     schema={schema}
                                     loading={loading}
+                                    onTouched={() => setBlocking(true)}
                                     onSave={(data) => save(data)}
                                     onCancel={() => cancel()} />
                             </>}

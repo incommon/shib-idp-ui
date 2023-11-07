@@ -7,11 +7,13 @@ import Form from 'react-bootstrap/Form';
 import Translate from '../../i18n/components/translate';
 import { InfoIcon } from '../../form/component/InfoIcon';
 import { useTranslator } from '../../i18n/hooks';
-import { useMetadataSources } from '../hooks/api';
+import { useMetadataSourceProtocols, useMetadataSources } from '../hooks/api';
 import { useUserGroup } from '../../core/user/UserContext';
 import Button from 'react-bootstrap/Button';
 
-export function MetadataSourceProtocolSelector({ types = [], loading, children}) {
+export function MetadataSourceProtocolSelector({ loading, children}) {
+
+    const types = useMetadataSourceProtocols();
 
     const [sourceNames, setSourceNames] = React.useState([]);
     const [sourceIds, setSourceIds] = React.useState([]);

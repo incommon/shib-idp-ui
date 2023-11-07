@@ -11,15 +11,14 @@ plugins {
 apply plugin: 'io.spring.dependency-management'
 apply plugin: 'jacoco'
 
-sourceCompatibility = 11
-targetCompatibility = 11
+sourceCompatibility = 17
+targetCompatibility = 17
 
 test {
     useJUnitPlatform() // Needed by spock to find specification tests
 }
 
 repositories {
-    jcenter()
     maven {
         url 'https://build.shibboleth.net/nexus/content/groups/public'
         artifactUrls = ['https://build.shibboleth.net/nexus/content/repositories/thirdparty-snapshots']
@@ -31,26 +30,29 @@ repositories {
     mavenCentral()
 }
 
+tasks.withType(War) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 configurations.all {
     resolutionStrategy {
         force "org.cryptacular:cryptacular:${project.'cryptacularVersion'}"
 
         eachDependency { details ->
             if (details.requested.group == 'org.seleniumhq.selenium' && details.requested.name != 'htmlunit-driver') {
-                details.useVersion '4.7.0'
+                details.useVersion '4.8.3'
             }
         }
     }
 }
 
 configurations {
-    integrationTestCompile {
-        extendsFrom compile
-
-    }
-    integrationTestRuntime {
-        extendsFrom runtime
-    }
+    testCompile
+    testRuntime
+    enversTestCompile.extendsFrom(testCompile)
+    enversTestRuntime.extendsFrom(testRuntime)
+    integrationTestImplementation.extendsFrom(compile)
+    integrationTestRuntime.extendsFrom(runtime)
 }
 
 def generatedSrcDir = new File(buildDir, 'generated/src/main/java')
@@ -67,6 +69,7 @@ sourceSets {
             srcDir new File(buildDir, 'generated/ui')
         }
     }
+
     integrationTest {
         groovy {
             srcDirs = ['src/integration/groovy']
@@ -83,11 +86,12 @@ sourceSets {
         groovy {
             srcDir 'src/enversTest/groovy'
         }
-        resources.srcDir 'src/enversTest/resources'
+        resources.srcDir "src/enversTest/resources"
     }
 }
 
-processResources.dependsOn(':ui:npm_run_buildProd')
+processResources.dependsOn(':ui:npm_run_buildProd', 'copyApplicationYAML', 'copyUI')
+processIntegrationTestResources.dependsOn('copyUI')
 
 jar {
     enabled = true
@@ -125,6 +129,7 @@ bootWar {
     }
     dependsOn 'copyApplicationYAML'
     archiveName = "${baseName}-${version}.war"
+    duplicatesStrategy(DuplicatesStrategy.INCLUDE)
 }
 
 springBoot {
@@ -132,128 +137,193 @@ springBoot {
     buildInfo()
 }
 
-generateLombokConfig.enabled = false
-
 dependencies {
-    // opensaml deps
-    ['opensaml-saml-api', 'opensaml-saml-impl', 'opensaml-xmlsec-api', 'opensaml-xmlsec-impl'].each {
-        compile "org.opensaml:${it}:${project.'opensamlVersion'}"
-    }
-
-    runtimeOnly "org.bouncycastle:bcprov-jdk15on:1.70"
-    runtimeOnly "org.bouncycastle:bcprov-ext-jdk15on:1.70"
-    runtimeOnly "org.bouncycastle:bcutil-jdk15on:1.70"
-    runtimeOnly "org.bouncycastle:bcpkix-jdk15on:1.70"
-
-    // shibboleth idp deps
-    ['idp-profile-spring', 'idp-profile-api'].each {
-        compile "net.shibboleth.idp:${it}:${project.'shibbolethVersion'}"
-    }
-
-    implementation "net.shibboleth.oidc:oidc-common-saml-api:${project.'shibOIDCVersion'}"
-
-    // hibernate deps
-    ['hibernate-core'].each {
-        compile "org.hibernate:${it}:${project.'hibernateVersion'}"
-    }
-
-    // spring boot auto-config starters
-    ['starter-web', 'starter-data-jpa', 'starter-security', 'starter-actuator', 'devtools', 'starter-webflux', 'starter-thymeleaf', 'starter-mail', 'starter-validation'].each {
-        compile "org.springframework.boot:spring-boot-${it}"
-    }
-    // To override older version with security issue - https://www.lunasec.io/docs/blog/log4j-zero-day/
-    implementation "org.apache.logging.log4j:log4j-to-slf4j:${project.'log4JVersion'}"
-    implementation "org.apache.logging.log4j:log4j-api:${project.'log4JVersion'}"
-
-    // TODO: figure out what this should really be
-    runtimeOnly "org.springframework.boot:spring-boot-starter-tomcat:${project.'springbootVersion'}"
-
-    //Spring Configuration Annotation Processor - makes IntelliJ happy about @ConfigurationProperties
+    compileOnly "jakarta.servlet:jakarta.servlet-api:6.0.0"
+    //Spring Configuration Annotation Processor - makes IntelliJ happy about @SpringBootConfigurationProperties
     compileOnly "org.springframework.boot:spring-boot-configuration-processor:${project.'springbootVersion'}"
 
-    // lucene deps
-    ['core', 'analyzers-common', 'queryparser'].each {
-        compile "org.apache.lucene:lucene-${it}:${project.'luceneVersion'}"
-    }
+    // signature and encryption
+    runtimeOnly "org.bouncycastle:bcprov-jdk18on:1.72"
+    runtimeOnly "org.bouncycastle:bcprov-ext-jdk18on:1.72"
+    runtimeOnly "org.bouncycastle:bcutil-jdk18on:1.72"
+    runtimeOnly "org.bouncycastle:bcpkix-jdk18on:1.72"
 
-    compile "org.liquibase:liquibase-core"
-    compile group: 'org.jadira.usertype', name: 'usertype.core', version: '6.0.1.GA'
-
-    //For easy data mocking capabilities
-    compile 'net.andreinc:mockneat:0.4.7'
-
-    //So it works on Java 9 without explicitly requiring to load that module (needed by Hibernate)
-    runtimeOnly 'javax.xml.bind:jaxb-api:2.3.0'
-    // runtime libraries for later java versions
-    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.0'
-
-    compile "com.h2database:h2"
+    // DB drivers
     runtimeOnly "org.postgresql:postgresql:${project.'postgresVersion'}"
     runtimeOnly "org.mariadb.jdbc:mariadb-java-client:${project.'mariadbVersion'}"
     runtimeOnly "mysql:mysql-connector-java:${project.'mysqlVersion'}"
     runtimeOnly "com.microsoft.sqlserver:mssql-jdbc:${project.'sqlserverVersion'}"
+    //Pacj4 sub-project
+    runtimeOnly project(':pac4j-module')
+    // runtime libraries for later java versions
+    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.1'  // com.sun.xml.bind package
+
+    // opensaml deps
+    ['opensaml-saml-api', 'opensaml-saml-impl', 'opensaml-xmlsec-api', 'opensaml-xmlsec-impl'].each {
+        implementation "org.opensaml:${it}:${project.'opensamlVersion'}"
+        integrationTestImplementation "org.opensaml:${it}:${project.'opensamlVersion'}"
+        enversTestCompileOnly "org.opensaml:${it}:${project.'opensamlVersion'}"
+    }
+
+    // shibboleth idp deps
+    ['idp-profile-impl', 'idp-profile-api'].each {
+        implementation "net.shibboleth.idp:${it}:${project.'shibbolethVersion'}"
+        integrationTestImplementation "net.shibboleth.idp:${it}:${project.'shibbolethVersion'}"
+    }
+
+    implementation "net.shibboleth.ext:spring-extensions:${project.'shibExtSpringExtensionsVersion'}"
+    implementation "net.shibboleth.oidc:oidc-common-saml-api:${project.'shibOIDCVersion'}"
+    implementation "net.shibboleth.utilities:java-support:${project.'shibUtilitiesJavaSupportVersion'}"
+
+    // hibernate deps
+    ['hibernate-core'].each {
+        implementation "org.hibernate:${it}:${project.'hibernateVersion'}"
+    }
+
+    // spring boot auto-config starters
+    ['starter-web', 'starter-data-jpa', 'starter-security', 'starter-actuator', 'devtools', 'starter-webflux', 'starter-thymeleaf', 'starter-mail', 'starter-validation'].each {
+        implementation "org.springframework.boot:spring-boot-${it}"
+        integrationTestImplementation "org.springframework.boot:spring-boot-${it}"
+    }
+
+    implementation "net.shibboleth.ext:spring-extensions:6.2.0"
+
+    // Spring Web classes requires Apache HttpComponents 5.1 or higher, as of Spring 6.0.
+    implementation "org.apache.httpcomponents.client5:httpclient5:5.2.1"
+    implementation "org.apache.httpcomponents.core5:httpcore5:5.2.2"
+    implementation "org.apache.httpcomponents.core5:httpcore5-h2:5.2.2"
+
+    // To override older version with security issue - https://www.lunasec.io/docs/blog/log4j-zero-day/
+    implementation "org.apache.logging.log4j:log4j-to-slf4j:${project.'log4JVersion'}"
+    implementation "org.apache.logging.log4j:log4j-api:${project.'log4JVersion'}"
+
+    // Shedlock
+    implementation "net.javacrumbs.shedlock:shedlock-spring:${project.'shedlockVersion'}"
+    implementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${project.'shedlockVersion'}"
+
+    // lucene deps
+    ['core', 'queryparser', 'analysis-common'].each {
+        implementation "org.apache.lucene:lucene-${it}:${project.'luceneVersion'}"
+        integrationTestImplementation "org.apache.lucene:lucene-${it}:${project.'luceneVersion'}"
+    }
+
+    // Liquibase (db upgrades)
+    implementation "org.liquibase:liquibase-core:4.19.0", {
+        exclude group: "javax.xml.bind"
+    }
+
+    //For easy data mocking capabilities
+    implementation 'net.andreinc:mockneat:0.4.7'
+
+    // For stanadlone usage/testing
+    implementation "com.h2database:h2:2.1.214"
 
     //Swagger 3
     implementation 'org.springdoc:springdoc-openapi-ui:1.6.8'
 
-    compile 'org.codehaus.groovy:groovy-all:3.0.10'
-    testImplementation platform("org.spockframework:spock-bom:2.1-groovy-3.0")
+    implementation "org.apache.groovy:groovy-all:${project.'groovyVersion'}"
+
+    //JSON schema generator
+    implementation 'javax.validation:validation-api:2.0.1.Final'
+    //JSON schema validator
+    implementation 'org.sharegov:mjson:1.4.1'
+
+    // CSV file support
+    implementation "com.opencsv:opencsv:${project.'opencsvVersion'}", {
+        exclude group: 'commons-collections'
+    }
+
+    implementation "org.apache.commons:commons-collections4:${project.'commonsCollections4Version'}"
+
+    // Envers for persistent entities versioning
+    implementation "org.hibernate:hibernate-envers:${project.'hibernateVersion'}"
+
+    //JAXB
+    implementation "com.sun.xml.bind:jaxb-impl:${project.'comsunjaxbVersion'}" // BOTH com.sun(.xml.txw2) and org.glassfish.jaxb.core
+
+    //JAVAX MAIL
+    implementation 'javax.mail:javax.mail-api:1.6.2'
+
+    //JS Scripting support (removed from JDKs 15+)
+    implementation "org.openjdk.nashorn:nashorn-core:${project.'nashornVersion'}", {
+        exclude group: 'org.ow2.asm'
+    }
+
+    // ----------------- TESTING -----------------------
+    testImplementation platform("org.spockframework:spock-bom:2.4-M1-groovy-4.0")
     testImplementation "org.spockframework:spock-core"
     testImplementation "org.spockframework:spock-spring"
 
-    testCompile "org.springframework.boot:spring-boot-starter-test:${project.'springbootVersion'}"
-    testCompile "org.springframework.security:spring-security-test:${project.'springSecurityVersion'}"
-    testCompile 'org.skyscreamer:jsonassert:1.5.0'
+    testImplementation "net.javacrumbs.shedlock:shedlock-spring:${project.'shedlockVersion'}"
+    testImplementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${project.'shedlockVersion'}"
+
+    testImplementation "org.springframework.boot:spring-boot-starter-test:${project.'springbootVersion'}", {
+        exclude group: 'org.ow2.asm'
+    }
+    testImplementation "org.springframework.security:spring-security-test:${project.'springSecurityVersion'}"
+    testImplementation 'org.skyscreamer:jsonassert:1.5.0'
     testImplementation "org.xmlunit:xmlunit-core:2.9.0"
     testImplementation "org.xmlunit:xmlunit-assertj:2.9.0"
     testRuntime 'cglib:cglib-nodep:3.2.5'
 
-    compile "net.shibboleth.ext:spring-extensions:6.2.0"
-
     //JSON schema generator
-    testCompile 'com.kjetland:mbknor-jackson-jsonschema_2.12:1.0.29'
-    testCompile 'javax.validation:validation-api:2.0.1.Final'
+    testImplementation 'com.kjetland:mbknor-jackson-jsonschema_2.12:1.0.29'
 
-    //JSON schema validator
-    compile 'org.sharegov:mjson:1.4.1'
-
+    // ----------------- INTEGRATION TESTING -----------------------
     integrationTestRuntime configurations.runtime
-    integrationTestCompile sourceSets.main.output
-    integrationTestCompile configurations.compile
-    integrationTestCompile 'com.saucelabs:sebuilder-interpreter:1.0.6'
-    integrationTestCompile 'jp.vmi:selenese-runner-java:4.2.0'
-    integrationTestCompile "org.springframework.boot:spring-boot-starter-test:${project.'springbootVersion'}"
-    integrationTestCompile "org.springframework.security:spring-security-test:${project.'springSecurityVersion'}"
-    integrationTestCompile platform("org.spockframework:spock-bom:2.1-groovy-3.0")
-    integrationTestCompile "org.spockframework:spock-core"
-    integrationTestCompile "org.spockframework:spock-spring"
-    integrationTestRuntime "net.shibboleth.oidc:oidc-common-saml-api:${project.'shibOIDCVersion'}"
+    integrationTestRuntime sourceSets.main.output
 
-    // CSV file support
-    compile 'com.opencsv:opencsv:4.4', {
+    integrationTestRuntimeOnly configurations.testImplementation
+    integrationTestRuntimeOnly configurations.runtimeOnly
+    integrationTestRuntimeOnly sourceSets.test.output
+    integrationTestRuntimeOnly "org.apache.groovy:groovy-all:${project.'groovyVersion'}"
+
+    integrationTestImplementation sourceSets.main.output
+    integrationTestImplementation configurations.compile
+    integrationTestImplementation "net.shibboleth.ext:spring-extensions:${project.'shibExtSpringExtensionsVersion'}"
+    integrationTestImplementation "net.shibboleth.oidc:oidc-common-saml-api:${project.'shibOIDCVersion'}"
+    integrationTestImplementation "net.shibboleth.utilities:java-support:${project.'shibUtilitiesJavaSupportVersion'}"
+    integrationTestImplementation "org.hibernate:hibernate-envers:${project.'hibernateVersion'}"
+    integrationTestImplementation "com.opencsv:opencsv:${project.'opencsvVersion'}", {
         exclude group: 'commons-collections'
     }
+    integrationTestImplementation "com.saucelabs:sebuilder-interpreter:1.0.6"
+    integrationTestImplementation "jp.vmi:selenese-runner-java:${project.'seleneseRunnerVersion'}"
+    integrationTestImplementation "org.seleniumhq.selenium:selenium-http-jdk-client:4.8.3"
 
-    compile "org.apache.commons:commons-collections4:${project.'commonsCollections4Version'}"
+    // These JAXB things needed for the selenese runner
+    integrationTestImplementation 'javax.xml.bind:jaxb-api:2.3.1'
+    integrationTestImplementation 'com.sun.xml.bind:jaxb-core:2.3.0.1'
+    integrationTestImplementation 'com.sun.xml.bind:jaxb-impl:2.3.1'
+    integrationTestImplementation 'org.javassist:javassist:3.25.0-GA'
+    integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:2.3.1'
+    integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:4.0.2'
 
-    // Envers for persistent entities versioning
-    compile "org.hibernate:hibernate-envers:${project.'hibernateVersion'}"
+    integrationTestImplementation "net.javacrumbs.shedlock:shedlock-spring:${project.'shedlockVersion'}"
+    integrationTestImplementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${project.'shedlockVersion'}"
 
-    //Pacj4 sub-project
-    runtimeOnly project(':pac4j-module')
+    integrationTestImplementation "org.springframework.boot:spring-boot-starter-test:", {
+        exclude group: 'org.ow2.asm'
+    }
+    integrationTestImplementation "org.springframework.security:spring-security-test:${project.'springSecurityVersion'}"
+    integrationTestImplementation platform("org.spockframework:spock-bom:2.4-M1-groovy-4.0")
+    integrationTestImplementation "org.spockframework:spock-core"
+    integrationTestImplementation "org.spockframework:spock-spring"
+    integrationTestImplementation "com.h2database:h2"
 
-    //Beacon
-    runtimeOnly project(':beacon:spring')
+    // ----------------- ENVERS TESTING -----------------------
+    enversTestCompileOnly sourceSets.main.output
+    enversTestCompileOnly sourceSets.test.output
+    enversTestCompileOnly configurations.implementation
+    enversTestCompileOnly configurations.testCompile
+    enversTestCompileOnly configurations.testImplementation
+    enversTestCompileOnly "org.apache.groovy:groovy-all:${project.'groovyVersion'}"
 
-    enversTestCompile sourceSets.main.output
-    enversTestCompile sourceSets.test.output
-    enversTestCompile configurations.compile
-    enversTestCompile configurations.testCompile
-    enversTestCompile configurations.testImplementation
-
-    enversTestRuntime configurations.testImplementation
-    enversTestRuntime configurations.runtime
-    enversTestRuntime configurations.testRuntime
+    enversTestRuntimeOnly sourceSets.main.output
+    enversTestRuntimeOnly sourceSets.test.output
+    enversTestRuntimeOnly configurations.testImplementation
+    enversTestRuntimeOnly configurations.runtimeOnly
+    enversTestRuntimeOnly configurations.testRuntime
 }
 
 task copyUI(type: Copy) {
@@ -271,6 +341,18 @@ task integrationTest(type: Test) {
     systemProperties = System.properties
     systemProperties['user.dir'] = workingDir
     systemProperties['spring.profiles.include'] = 'very-dangerous'
+    sourceSets.each { srcSet ->
+        if (srcSet.name.equals("integrationTest")) {
+            println "[" + srcSet.name + "]"
+            print "-->Source directories: " + srcSet.allJava.srcDirs + "\n"
+            print "-->Output directories: " + srcSet.output.classesDirs.files + "\n"
+            print "-->runtime classpath:\n"
+            srcSet.runtimeClasspath.files.each {
+                print "  " + it.path + "\n"
+            }
+            println ""
+        }
+    }
 }
 
 task enversTest(type: Test) {
@@ -281,6 +363,7 @@ task enversTest(type: Test) {
     classpath = sourceSets.enversTest.runtimeClasspath
     systemProperties = System.properties
     systemProperties['user.dir'] = workingDir
+    processEnversTestResources.duplicatesStrategy(DuplicatesStrategy.INCLUDE)
     useJUnitPlatform()
 }
 
@@ -289,6 +372,7 @@ check {
 }
 
 task generateSources {
+    dependsOn('copyApplicationYAML')
     inputs.dir('src/main/templates')
     inputs.files fileTree('src/main/resources') {
         include '*-config.xml'
@@ -377,7 +461,7 @@ compileJava {
 }
 
 jacoco {
-    toolVersion = '0.8.4'
+    toolVersion = '0.8.8'
 }
 
 jacocoTestReport {
@@ -402,6 +486,7 @@ docker {
     files tasks.bootWar.outputs
     files 'src/main/docker-files/loader.properties'
     buildArgs(['JAR_FILE': "shibui-${version}.war"])
+    copySpec.duplicatesStrategy(DuplicatesStrategy.INCLUDE)
 }
 
 tasks.dockerRun.dependsOn tasks.docker

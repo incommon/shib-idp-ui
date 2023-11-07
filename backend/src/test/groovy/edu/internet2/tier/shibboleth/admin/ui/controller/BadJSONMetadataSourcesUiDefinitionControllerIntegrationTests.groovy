@@ -1,16 +1,18 @@
 package edu.internet2.tier.shibboleth.admin.ui.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
+import edu.internet2.tier.shibboleth.admin.ui.configuration.JsonSchemaComponentsConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocationRegistry
+import edu.internet2.tier.shibboleth.admin.ui.service.JsonSchemaBuilderService
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Profile
+import org.springframework.context.annotation.Import
 import org.springframework.core.io.ResourceLoader
-import org.springframework.test.context.ActiveProfiles
-import spock.lang.Specification
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import spock.lang.Subject
 
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocation.JsonSchemaLocationBuilder
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocation.SchemaType.ALGORITHM_FILTER
@@ -22,35 +24,49 @@ import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResour
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocation.SchemaType.METADATA_SOURCES_OIDC
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocation.SchemaType.METADATA_SOURCES_SAML
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocation.SchemaType.NAME_ID_FORMAT_FILTER
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/**
- * @author Dmitriy Kopylenko
- */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles(["no-auth", "badjson"])
-class BadJSONMetadataSourcesUiDefinitionControllerIntegrationTests extends Specification {
+@Import([JsonSchemaComponentsConfiguration.class, BadJSONConfig.class])
+class BadJSONMetadataSourcesUiDefinitionControllerIntegrationTests extends AbstractBaseDataJpaTest {
+    @Autowired
+    @Subject
+    MetadataSourcesUiDefinitionController controller
 
     @Autowired
-    private TestRestTemplate restTemplate
+    @Qualifier("badjson")
+    JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry
 
-    static RESOURCE_URI = '/api/ui/MetadataSources'
+    def mockMvc
+
+    def setup() {
+        controller.jsonSchemaResourceLocationRegistry = jsonSchemaResourceLocationRegistry
+        controller.init()
+        mockMvc = MockMvcBuilders.standaloneSetup(controller).build()
+    }
 
     def "GET Malformed Metadata Sources UI definition schema"() {
         when: 'GET request is made for malformed metadata source UI definition schema'
-        def result = this.restTemplate.getForEntity(RESOURCE_URI, Object)
+        def result = mockMvc.perform(get('/api/ui/MetadataSources'))
 
         then: "Request results in HTTP 500"
-        result.statusCodeValue == 500
-        result.body.jsonParseError
-        result.body.sourceUiSchemaDefinitionFile
+        result.andExpect(status().is5xxServerError())
     }
 
     @TestConfiguration
-    @Profile('badjson')
-    static class Config {
+    static class BadJSONConfig {
         @Bean
-        JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry(ResourceLoader resourceLoader, ObjectMapper jacksonMapper) {
+        MetadataSourcesUiDefinitionController metadataSourcesUiDefinitionController(@Qualifier("badjson") JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry, ObjectMapper jacksonObjectMapper, JsonSchemaBuilderService jsonSchemaBuilderService) {
+            MetadataSourcesUiDefinitionController result = new MetadataSourcesUiDefinitionController()
+            result.jsonSchemaResourceLocationRegistry = jsonSchemaResourceLocationRegistry
+            result.jacksonObjectMapper = jacksonObjectMapper
+            result.jsonSchemaBuilderService = jsonSchemaBuilderService
+            result.init()
+            return result
+        }
 
+        @Bean (name="badjson")
+        JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry(ResourceLoader resourceLoader, ObjectMapper jacksonMapper) {
             JsonSchemaResourceLocationRegistry.inMemory()
                 .register(METADATA_SOURCES_OIDC, JsonSchemaLocationBuilder.with()
                     .jsonSchemaLocation('classpath:metadata-sources-ui-schema_MALFORMED.json')

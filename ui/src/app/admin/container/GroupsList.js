@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Fragment } from 'react';
 import { faEdit, faPlusCircle, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -8,6 +8,9 @@ import { Link } from 'react-router-dom';
 import { Translate } from '../../i18n/components/translate';
 
 import { DeleteConfirmation } from '../../core/components/DeleteConfirmation';
+
+import { GroupName } from '../component/GroupName';
+import { ApproversList } from '../component/ApproversList';
 
 export function GroupsList({ groups, onDelete }) {
 
@@ -28,7 +31,7 @@ export function GroupsList({ groups, onDelete }) {
                             </div>
                             <div className="p-3">
                                 <div className="d-flex justify-content-end w-100">
-                                    <Link to="./new" className="btn btn-sm btn-success">
+                                    <Link to="../new" className="btn btn-sm btn-success">
                                         <FontAwesomeIcon icon={faPlusCircle} /> &nbsp;
                                         <Translate value="action.add-new-group">Add new group</Translate>
                                     </Link>
@@ -54,9 +57,20 @@ export function GroupsList({ groups, onDelete }) {
                                                 <tr key={i}>
                                                     <td>{group.name}</td>
                                                     <td>{group.description || ''}</td>
-                                                    <td>{group.approversList?.length > 0 ? group.approversList[0].approverGroupIds.join(', ') : '-'}</td>
+                                                    <td>
+                                                        <ApproversList group={group}>
+                                                            {(list) => (list.map((id, idx) => {
+                                                                return (
+                                                                    <Fragment key={idx}>
+                                                                        <GroupName id={id} groups={groups} />
+                                                                        { idx < (list.length - 1) && ', ' }
+                                                                    </Fragment>
+                                                                );
+                                                            }))}
+                                                        </ApproversList>
+                                                    </td>
                                                     <td className="text-end">
-                                                        <Link to={`../groups/${group.resourceId}/edit`} className="btn btn-link text-primary"
+                                                        <Link to={`../${group.resourceId}/edit`} className="btn btn-link text-primary"
                                                             id={`group-edit-${i}`}>
                                                             <FontAwesomeIcon icon={faEdit} size="lg" />
                                                             <span className="sr-only">

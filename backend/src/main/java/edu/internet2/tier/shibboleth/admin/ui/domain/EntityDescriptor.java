@@ -6,6 +6,15 @@ import com.google.common.collect.Lists;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Group;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Ownable;
 import edu.internet2.tier.shibboleth.admin.ui.security.model.OwnableType;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Transient;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,16 +24,6 @@ import org.opensaml.core.xml.XMLObject;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Nullable;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.ElementCollection;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.OrderColumn;
-import javax.persistence.Transient;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,7 +50,8 @@ public class EntityDescriptor extends AbstractDescriptor implements org.opensaml
 
     @Getter
     @Setter
-    @Column(columnDefinition = "boolean default true") // this is true for migration reasons, but the java will default false
+    //@Column(columnDefinition = "boolean default true") // this was true for migration reasons when this was added, but we need
+    // the java to default false and "boolean default true" breaks sql server
     private boolean approved;
 
     @OneToOne(cascade = CascadeType.ALL)

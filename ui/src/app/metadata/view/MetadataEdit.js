@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { MetadataForm } from '../hoc/MetadataFormContext';
 import { MetadataEditor } from '../editor/MetadataEditor';
-import { useMetadataObject } from '../hoc/MetadataSelector';
+import { MetadataLoaderContext, useMetadataObject } from '../hoc/MetadataSelector';
 
-export function MetadataEdit({reload}) {
+export function MetadataEdit() {
 
     const base = useMetadataObject();
+    const {reload} = useContext(MetadataLoaderContext);
 
     return (
         <MetadataForm initial={base}>

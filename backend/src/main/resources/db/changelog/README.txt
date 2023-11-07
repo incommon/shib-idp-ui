@@ -1,4 +1,4 @@
-Understanding the liquidbase changelog.sql file
+Understanding the liquidbase changelog.sql file(s)
 
 " -- liquibase formatted sql" - this is required at the top of this file "
 
@@ -16,3 +16,8 @@ to run the changeset always.
 The check here is looking to see if the schema has been built out yet. If it has not, then the db is new and will be created
 correctly without needing to be updated, so MARK_RAN ensures that the given changeset will not be run, but will be added to the
 liquibase changesetlog table indicating that it was checked.
+
+*** NEW for Shibui2.0
+Added changelog.xml to order and reference the files. NOTE! naming the files allows us to quickly identify a release's changes. Once
+a changelog sql file has been released (and thus may have been run in a db, WE CANNOT MOVE IT - liquibase includes the path to the
+file as part of the identifer in determining whether to run a file, so moving them could cause unexpected problems.

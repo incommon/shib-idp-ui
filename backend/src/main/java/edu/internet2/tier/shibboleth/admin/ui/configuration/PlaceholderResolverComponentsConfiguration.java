@@ -2,11 +2,11 @@ package edu.internet2.tier.shibboleth.admin.ui.configuration;
 
 import edu.internet2.tier.shibboleth.admin.ui.service.TokenPlaceholderValueResolvingService;
 import edu.internet2.tier.shibboleth.admin.util.TokenPlaceholderResolvers;
+import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 
-@Configuration
+@SpringBootConfiguration
 public class PlaceholderResolverComponentsConfiguration {
 
     @Bean

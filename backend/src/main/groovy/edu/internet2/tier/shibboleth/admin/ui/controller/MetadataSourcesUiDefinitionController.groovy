@@ -6,6 +6,7 @@ import edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaResourceLocat
 import edu.internet2.tier.shibboleth.admin.ui.service.JsonSchemaBuilderService
 import io.swagger.v3.oas.annotations.tags.Tag
 import io.swagger.v3.oas.annotations.tags.Tags
+import jakarta.annotation.PostConstruct
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
@@ -14,8 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-
-import javax.annotation.PostConstruct
 
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaLocationLookup.metadataSourcesOIDCSchema
 import static edu.internet2.tier.shibboleth.admin.ui.jsonschema.JsonSchemaLocationLookup.metadataSourcesSAMLSchema
@@ -34,7 +33,6 @@ import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR
 class MetadataSourcesUiDefinitionController {
     private static final Logger log = LoggerFactory.getLogger(MetadataSourcesUiDefinitionController.class);
 
-    @Autowired
     JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry
 
     private JsonSchemaResourceLocation oidcJsonSchemaLocation
@@ -67,5 +65,10 @@ class MetadataSourcesUiDefinitionController {
     void init() {
         this.samlJsonSchemaLocation = metadataSourcesSAMLSchema(this.jsonSchemaResourceLocationRegistry);
         this.oidcJsonSchemaLocation = metadataSourcesOIDCSchema(this.jsonSchemaResourceLocationRegistry);
+    }
+
+    @Autowired
+    public void setJsonSchemaResourceLocationRegistry(JsonSchemaResourceLocationRegistry jsonSchemaResourceLocationRegistry) {
+        this.jsonSchemaResourceLocationRegistry = jsonSchemaResourceLocationRegistry;
     }
 }

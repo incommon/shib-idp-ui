@@ -9,7 +9,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 
 import java.util.Set;
 
@@ -21,12 +21,12 @@ import static java.util.stream.Collectors.toSet;
  * @author Dmitriy Kopylenko
  */
 @RequiredArgsConstructor
+@Service
 public class AdminUserService implements UserDetailsService {
 
     private final UserService userService;
 
     @Override
-    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userService
                 .findByUsername(username)

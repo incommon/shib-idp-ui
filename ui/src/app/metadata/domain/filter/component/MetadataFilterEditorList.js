@@ -56,7 +56,7 @@ export function MetadataFilterEditorList ({provider, filters, onDelete, onUpdate
                                     </div>
                                 </td>
                                 <td className="td-sm">
-                                    <Link className={`btn btn-link ${loading ? 'disabled' : ''}`} to={`${filter.resourceId}/edit/common`}>
+                                    <Link className={`btn btn-link ${loading ? 'disabled' : ''}`} to={`../${filter.resourceId}/edit/common`}>
                                         <FontAwesomeIcon icon={faEdit} size="lg" className="text-info" />
                                         <span className="sr-only"><Translate value="action.edit">Edit</Translate></span>
                                     </Link>
