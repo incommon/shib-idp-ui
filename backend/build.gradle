@@ -129,7 +129,7 @@ bootWar {
     }
     dependsOn 'copyApplicationYAML'
     archiveName = "${baseName}-${version}.war"
-    duplicatesStrategy(DuplicatesStrategy.INCLUDE)
+    duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
 }
 
 springBoot {
@@ -363,7 +363,7 @@ task enversTest(type: Test) {
     classpath = sourceSets.enversTest.runtimeClasspath
     systemProperties = System.properties
     systemProperties['user.dir'] = workingDir
-    processEnversTestResources.duplicatesStrategy(DuplicatesStrategy.INCLUDE)
+    processEnversTestResources.duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
     useJUnitPlatform()
 }
 
@@ -486,7 +486,7 @@ docker {
     files tasks.bootWar.outputs
     files 'src/main/docker-files/loader.properties'
     buildArgs(['JAR_FILE': "shibui-${version}.war"])
-    copySpec.duplicatesStrategy(DuplicatesStrategy.INCLUDE)
+    copySpec.duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
 }
 
 tasks.dockerRun.dependsOn tasks.docker
