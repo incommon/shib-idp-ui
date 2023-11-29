@@ -6,9 +6,7 @@ import edu.internet2.tier.shibboleth.admin.ui.security.model.Ownership
 import edu.internet2.tier.shibboleth.admin.ui.security.model.Role
 import edu.internet2.tier.shibboleth.admin.ui.security.model.User
 import edu.internet2.tier.shibboleth.admin.ui.security.model.UserLoginRecord
-import org.apache.commons.lang.time.DateUtils
-
-import java.text.SimpleDateFormat
+import org.apache.commons.lang3.time.DateUtils
 
 class UserServiceTests extends AbstractBaseDataJpaTest {
     Role userRole

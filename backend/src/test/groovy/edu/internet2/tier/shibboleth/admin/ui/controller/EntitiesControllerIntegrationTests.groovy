@@ -17,14 +17,13 @@ import edu.internet2.tier.shibboleth.admin.ui.util.RandomGenerator
 import edu.internet2.tier.shibboleth.admin.ui.util.TestObjectGenerator
 import edu.internet2.tier.shibboleth.admin.ui.util.WithMockAdmin
 import edu.internet2.tier.shibboleth.admin.util.EntityDescriptorConversionUtils
+import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
 import spock.lang.Subject
-
-import jakarta.persistence.EntityManager
 
 import static org.springframework.http.MediaType.APPLICATION_XML
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -109,7 +108,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
         entityManager.clear()
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1"))
+        def result = mockMvc.perform(get("/entities/eid1"))
 
         then:
         result.andExpect(status().isOk())
@@ -134,7 +133,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
         ownershipRepository.saveAndFlush(new Ownership(Group.ADMIN_GROUP, entityDescriptorTwo))
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1"))
+        def result = mockMvc.perform(get("/entities/eid1"))
 
         then:
         result.andExpect(status().isOk())
@@ -160,7 +159,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
 
         then:
         try {
-            mockMvc.perform(get("/api/entities/eid2"))
+            mockMvc.perform(get("/entities/eid2"))
         }
         catch (Exception e) {
             e instanceof ForbiddenException
@@ -182,7 +181,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
 	xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="eid1"/>"""
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1").accept(APPLICATION_XML))
+        def result = mockMvc.perform(get("/entities/eid1").accept(APPLICATION_XML))
 
         then:
         result.andExpect(status().isOk()).andExpect(content().xml(expectedXML))
@@ -205,7 +204,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
     xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="eid1"/>"""
 
         when:
-        def result = mockMvc.perform(get("/api/entities/eid1").accept(APPLICATION_XML))
+        def result = mockMvc.perform(get("/entities/eid1").accept(APPLICATION_XML))
 
         then:
         result.andExpect(status().isOk()).andExpect(content().xml(expectedXML))
@@ -225,7 +224,7 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
 
         then:
         try {
-            mockMvc.perform(get("/api/entities/eid1").accept(APPLICATION_XML))
+            mockMvc.perform(get("/entities/eid1").accept(APPLICATION_XML))
         }
         catch (Exception e) {
             e instanceof ForbiddenException

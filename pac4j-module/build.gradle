@@ -12,7 +12,6 @@ targetCompatibility = 17
 bootJar.enabled = false
 
 repositories {
-    jcenter()
     mavenCentral()
     maven {
         url 'https://build.shibboleth.net/nexus/content/groups/public'

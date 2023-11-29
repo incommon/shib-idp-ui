@@ -2,7 +2,7 @@ package edu.internet2.tier.shibboleth.admin.ui.security.permission;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.Auditable;
 import edu.internet2.tier.shibboleth.admin.ui.exception.ForbiddenException;
-import org.apache.commons.lang.NotImplementedException;
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.security.access.PermissionEvaluator;
 import org.springframework.security.core.Authentication;
 
@@ -24,5 +24,5 @@ public interface IShibUiPermissionEvaluator extends PermissionEvaluator {
 
     default <T extends Auditable> Collection<T> getAuditableEntities(Authentication authentication,
                                                                      Class<T> auditableType,
-                                                                     PermissionType permissionType) throws ForbiddenException {throw new NotImplementedException();}
+                                                                     PermissionType permissionType) {throw new NotImplementedException();}
 }

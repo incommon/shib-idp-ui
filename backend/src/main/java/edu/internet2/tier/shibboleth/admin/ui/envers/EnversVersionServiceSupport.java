@@ -1,13 +1,22 @@
 package edu.internet2.tier.shibboleth.admin.ui.envers;
 
 import edu.internet2.tier.shibboleth.admin.ui.domain.AbstractAuditable;
+import edu.internet2.tier.shibboleth.admin.ui.domain.util.DateConverter;
 import edu.internet2.tier.shibboleth.admin.ui.domain.versioning.Version;
+import edu.internet2.tier.shibboleth.admin.ui.repository.EntityDescriptorRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
+import jakarta.persistence.Temporal;
 import org.hibernate.envers.AuditReaderFactory;
 import org.hibernate.envers.query.AuditEntity;
 
+import java.sql.Timestamp;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.TemporalAccessor;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.toList;
@@ -17,11 +26,12 @@ import static java.util.stream.Collectors.toList;
  * to query for revisions of various persistent entities.
  */
 public class EnversVersionServiceSupport {
-
+    private final EntityDescriptorRepository repository;
     private EntityManager entityManager;
 
-    public EnversVersionServiceSupport(EntityManager entityManager) {
+    public EnversVersionServiceSupport(EntityManager entityManager, EntityDescriptorRepository repository) {
         this.entityManager = entityManager;
+        this.repository = repository;
     }
 
     public List<Version> findVersionsForPersistentEntity(String resourceId, Class<?> entityClass) {
@@ -38,6 +48,17 @@ public class EnversVersionServiceSupport {
                 })
                 .sorted(comparing(Version::getDate))
                 .collect(toList());
+
+        return (List<Version>) listOfVersions;
+    }
+
+    public List<Version> findVersionsForPersistentEntityDescriptor(String resourceId) {
+        Object listOfVersions = repository.findEntityDescriptorVersions(resourceId).stream()
+                        .map(it -> {
+                            return new Version(it.get("REV").toString(), it.get("MODIFIED_BY").toString(), DateConverter.toZonedDateTime(((Timestamp) it.get("MODIFIED_DATE")).toLocalDateTime()) );
+                        })
+                        .sorted(comparing(Version::getDate))
+                        .collect(toList());
 
         return (List<Version>) listOfVersions;
     }

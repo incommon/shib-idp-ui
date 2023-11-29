@@ -52,6 +52,8 @@ $custom-control-spacer-x: 1rem;
             white-space: normal;
             height: 60px;
 
+            background: var(--bs-btn-bg);
+
             &.previous {
                 $color: map.get($theme-colors, 'secondary');
                 @include button-variant($color, $color);

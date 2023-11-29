@@ -42,7 +42,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultHandlers
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.client.RestTemplate
-import org.springframework.web.util.NestedServletException
 import spock.lang.Subject
 
 import java.nio.charset.StandardCharsets

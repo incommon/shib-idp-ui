@@ -3,6 +3,7 @@ package edu.internet2.tier.shibboleth.admin.ui.domain;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
+import jakarta.persistence.Version;
 import lombok.Data;
 import lombok.Setter;
 
@@ -15,6 +16,9 @@ public class BeaconConfiguration {
     private String installationId;
 
     private String sendCron;
+
+    @Version
+    private Long version;
 
     // Comma separated list of the auth mechanisms used.
     @Setter

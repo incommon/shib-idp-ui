@@ -1,10 +1,8 @@
 package edu.internet2.tier.shibboleth.admin.ui.service.beacon;
 
-import edu.internet2.tier.shibboleth.admin.ui.domain.beacon.BeaconEvent;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-import java.util.List;
 import java.util.Map;
 
 @Data

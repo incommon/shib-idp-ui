@@ -1,7 +1,7 @@
 package edu.internet2.tier.shibboleth.admin.ui.domain.filters.opensaml;
 
+import net.shibboleth.shared.component.ComponentSupport;
 import net.shibboleth.utilities.java.support.annotation.constraint.NonnullElements;
-import net.shibboleth.utilities.java.support.component.ComponentSupport;
 import org.opensaml.core.xml.XMLObject;
 import org.opensaml.core.xml.config.XMLObjectProviderRegistrySupport;
 import org.opensaml.saml.common.SAMLObjectBuilder;
@@ -34,8 +34,7 @@ public class OpenSamlNameIdFormatFilter extends NameIDFormatFilter {
 
     public OpenSamlNameIdFormatFilter() {
         formatBuilder = (SAMLObjectBuilder<NameIDFormat>)
-                XMLObjectProviderRegistrySupport.getBuilderFactory().<NameIDFormat>getBuilderOrThrow(
-                        NameIDFormat.DEFAULT_ELEMENT_NAME);
+                XMLObjectProviderRegistrySupport.getBuilderFactory().<NameIDFormat>ensureBuilder(NameIDFormat.DEFAULT_ELEMENT_NAME);
     }
 
     @Override
