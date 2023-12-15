@@ -47,6 +47,7 @@ dependencies {
     implementation "org.pac4j:spring-security-pac4j:${project.'pac4jSpringSecurityVersion'}"
     implementation "org.pac4j:pac4j-core:${project.'pac4JVersion'}"
     implementation "org.pac4j:pac4j-http:${project.'pac4JVersion'}"
+    implementation "org.pac4j:pac4j-jakartaee:${project.'pac4JVersion'}"
     implementation "org.pac4j:pac4j-saml:${project.'pac4JVersion'}", {
         // opensaml libraries are provided
         exclude group: 'org.opensaml'
@@ -57,7 +58,7 @@ dependencies {
     implementation "org.opensaml:opensaml-storage-impl:${project.'opensamlVersion'}"
     implementation "org.apache.commons:commons-collections4:${project.'commonsCollections4Version'}"
     // As listed by - https://github.com/pac4j/spring-security-pac4j/wiki/Dependencies
-    implementation "org.pac4j:jakartaee-pac4j:7.1.0"
+    //implementation "org.pac4j:jakartaee-pac4j:7.1.0" changed to pac4j-jakartaee and released with core numbering...
 
     testImplementation "jakarta.servlet:jakarta.servlet-api:6.0.0"
     testImplementation project(':backend')

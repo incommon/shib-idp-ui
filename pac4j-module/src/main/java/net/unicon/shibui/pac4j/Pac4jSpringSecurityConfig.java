@@ -7,11 +7,11 @@ import edu.internet2.tier.shibboleth.admin.ui.security.service.IGroupService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.IRolesService;
 import edu.internet2.tier.shibboleth.admin.ui.security.service.UserService;
 import edu.internet2.tier.shibboleth.admin.ui.service.EmailService;
+import jakarta.servlet.Filter;
 import org.apache.commons.lang3.StringUtils;
 import org.pac4j.core.authorization.authorizer.DefaultAuthorizers;
 import org.pac4j.core.config.Config;
 import org.pac4j.core.matching.matcher.Matcher;
-import org.pac4j.jee.filter.SecurityFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
@@ -86,7 +86,7 @@ public class Pac4jSpringSecurityConfig {
             logoutFilter.setCentralLogout(Boolean.TRUE);
             logoutFilter.setDefaultUrl(pac4jConfigurationProperties.getPostLogoutURL());
             logoutFilter.setDestroySession(true);
-            http.securityMatcher("/login*", "/logout").addFilterBefore(logoutFilter, BasicAuthenticationFilter.class);
+            http.securityMatcher("/login*", "/logout").addFilterBefore((Filter) logoutFilter, BasicAuthenticationFilter.class);
         }
 
         // add correct auth filter

@@ -31,7 +31,7 @@ repositories {
 }
 
 tasks.withType(War) {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
 configurations.all {
@@ -231,9 +231,11 @@ dependencies {
     // CSV file support
     implementation "com.opencsv:opencsv:${project.'opencsvVersion'}", {
         exclude group: 'commons-collections'
+        exclude group: 'commons-lang3'
     }
 
     implementation "org.apache.commons:commons-collections4:${project.'commonsCollections4Version'}"
+    implementation "org.apache.commons:commons-lang3:${project.'commonsLang3Version'}"
 
     // Envers for persistent entities versioning
     implementation "org.hibernate:hibernate-envers:${project.'hibernateVersion'}"
