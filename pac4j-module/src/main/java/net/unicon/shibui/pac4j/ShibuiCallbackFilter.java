@@ -7,8 +7,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.pac4j.core.adapter.FrameworkAdapter;
 import org.pac4j.core.config.Config;
+import org.pac4j.core.context.CallContext;
 import org.pac4j.core.context.WebContext;
 import org.pac4j.core.context.WebContextFactory;
+import org.pac4j.core.engine.DefaultCallbackLogic;
+import org.pac4j.core.exception.http.FoundAction;
+import org.pac4j.core.exception.http.HttpAction;
+import org.pac4j.core.exception.http.SeeOtherAction;
 import org.pac4j.core.util.CommonHelper;
 import org.pac4j.core.util.Pac4jConstants;
 import org.pac4j.jee.config.AbstractConfigFilter;
@@ -30,18 +35,29 @@ import static org.pac4j.core.util.CommonHelper.isBlank;
  */
 public class ShibuiCallbackFilter extends AbstractConfigFilter {
     private String suffix = "/callback";
-    private String defaultUrl;
+    private String defaultUrl = "/dashboard";
     private Boolean renewSession;
     private String defaultClient;
 
     public ShibuiCallbackFilter(Config config) {
+        // Added this because we were seeing odd behavior where the favicon request was getting in the mix and the return to the
+        // dashboard url was getting lost.
+        config.setCallbackLogicIfUndefined(new DefaultCallbackLogic() {
+            @Override
+            protected HttpAction redirectToOriginallyRequestedUrl(CallContext ctx, String defaultUrl) {
+                HttpAction action = super.redirectToOriginallyRequestedUrl(ctx, defaultUrl);
+                if (action instanceof SeeOtherAction && ((SeeOtherAction) action).getLocation().contains("favicon")) {
+                    return new FoundAction(defaultUrl);
+                }
+                return action;
+            }
+        });
         setConfig(config);
     }
 
     @Override
     public void init(final FilterConfig filterConfig) throws ServletException {
         super.init(filterConfig);
-        this.defaultUrl = getStringParam(filterConfig, Pac4jConstants.DEFAULT_URL, this.defaultUrl);
         this.renewSession = getBooleanParam(filterConfig, Pac4jConstants.RENEW_SESSION, this.renewSession);
         this.defaultClient = getStringParam(filterConfig, Pac4jConstants.DEFAULT_CLIENT, this.defaultClient);
     }

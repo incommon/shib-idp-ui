@@ -41,6 +41,7 @@ public class ShibuiSAML2Client extends SAML2Client {
         saml2Config.setAttributeAsId(pac4jConfigProps.getSimpleProfileMapping().getUsername());
         saml2Config.setPostLogoutURL(pac4jConfigProps.getPostLogoutURL());
         saml2Config.setAuthnRequestBindingType("urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST");
+        saml2Config.setCallbackUrl(pac4jConfigProps.getCallbackUrl());
 
         return saml2Config;
     }

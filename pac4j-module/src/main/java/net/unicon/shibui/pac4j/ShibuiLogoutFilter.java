@@ -31,15 +31,14 @@ import static org.pac4j.core.util.CommonHelper.isBlank;
  * LogoutFilter was part of the jakartee-pac4j stuff - there were a number of changes when Pac4J shifted to v6 (the j2ee stuff is now core
  * as pac4j-jakartee and its not at all confusing).
  *
- * Essentially, we check to see if the filter matches the right pattern - this should be done by the Spring mechanisms, but the configured filters
- * were still being called in the filter chain, so this logic was re-introduced here. This is essentially an expansion of -
+ * Essentially, we check to see if the filter matches the right pattern - because of how we re-rout "/logout" before it even gets to
+ * the filters, we have this filter in place to check for the "/login/logout" which will then do logout behaviors.
+ * This class is essentially a modification of -
  * https://github.com/pac4j/jee-pac4j/blob/master/jakartaee-pac4j/src/main/java/org/pac4j/jee/filter/LogoutFilter.java
  */
 @Getter
 @Setter
 public class ShibuiLogoutFilter extends AbstractConfigFilter {
-    private final static String SUFFIX = "login"; // "logout" is redirected before we ever hit the filters - sent to /login?logout;
-
     private String defaultUrl;
     private String logoutUrlPattern;
     private Boolean localLogout;
@@ -48,17 +47,6 @@ public class ShibuiLogoutFilter extends AbstractConfigFilter {
 
     public ShibuiLogoutFilter(Config config) {
         setConfig(config);
-    }
-
-    private boolean mustApply(final WebContext context) {
-        final String path = context.getPath();
-        logger.debug("path: {} | suffix: {}", path, SUFFIX);
-
-        if (isBlank(SUFFIX)) {
-            return true;
-        } else {
-            return path != null && path.endsWith(SUFFIX);
-        }
     }
 
     @Override
@@ -74,8 +62,14 @@ public class ShibuiLogoutFilter extends AbstractConfigFilter {
 
     @Override
     protected void internalFilter(final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain) throws IOException, ServletException {
-        Config config = getSharedConfig();
-        FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
-        config.getLogoutLogic().perform(config, defaultUrl, logoutUrlPattern, localLogout, destroySession, centralLogout, new JEEFrameworkParameters(request, response));
+        // the actual "/logout url is redirected before the filters every get anything. It hits /login?logout - so this filter should only
+        // act when the QUERY STRING is "logout"
+        if (request.getQueryString() != null && request.getQueryString().endsWith("logout")) {
+            Config config = getSharedConfig();
+            FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
+            config.getLogoutLogic().perform(config, defaultUrl, logoutUrlPattern, localLogout, destroySession, centralLogout, new JEEFrameworkParameters(request, response));
+        } else {
+            chain.doFilter(request, response);
+        }
     }
 }
