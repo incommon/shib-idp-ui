@@ -20,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.pac4j.core.context.CallContext;
 import org.pac4j.core.context.WebContext;
 import org.pac4j.core.context.session.SessionStore;
 import org.pac4j.core.matching.matcher.Matcher;
@@ -106,9 +107,9 @@ public class AddNewUserFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
         WebContext context = new JEEContext((HttpServletRequest)request, (HttpServletResponse)response);
-        Optional optionalSession = JEESessionStore.INSTANCE.buildFromTrackableSession(context, ((HttpServletRequest) request).getSession());
+        Optional optionalSession = new JEESessionStore().buildFromTrackableSession(context, ((HttpServletRequest) request).getSession());
         SessionStore session = optionalSession.isPresent() ? (SessionStore) optionalSession.get() : null;
-        if (!matcher.matches(context, session)) {
+        if (!matcher.matches(new CallContext(context, session))) {
             return;
         }
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
