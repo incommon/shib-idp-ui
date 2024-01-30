@@ -86,7 +86,7 @@ public class Pac4jSpringSecurityConfig {
             logoutFilter.setCentralLogout(Boolean.TRUE);
             logoutFilter.setDefaultUrl(pac4jConfigurationProperties.getPostLogoutURL());
             logoutFilter.setDestroySession(true);
-            http.securityMatcher("/logout").addFilterBefore((Filter) logoutFilter, BasicAuthenticationFilter.class);
+            http.securityMatcher("/login").addFilterBefore((Filter) logoutFilter, BasicAuthenticationFilter.class);
         }
 
         // add correct auth filter
