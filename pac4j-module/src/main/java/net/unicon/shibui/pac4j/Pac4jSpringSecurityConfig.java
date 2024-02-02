@@ -125,6 +125,11 @@ public class Pac4jSpringSecurityConfig {
         firewall.setAllowUrlEncodedDoubleSlash(true);
         firewall.setAllowSemicolon(true);
 
-        return (web) -> web.httpFirewall(firewall);
+        return (web) -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
+                                                       new AntPathRequestMatcher("/entities/**/*"),
+                                                       new AntPathRequestMatcher("/favicon.ico"),
+                                                       new AntPathRequestMatcher("/assets/**/*.png"),
+                                                       new AntPathRequestMatcher("/static/**/*"),
+                                                       new AntPathRequestMatcher("/**/*.css")).and().httpFirewall(firewall);
     }
 }

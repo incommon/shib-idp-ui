@@ -27,6 +27,9 @@ public class ShibuiSAML2Authenticator extends SAML2Authenticator {
         Optional<Credentials> validatedCreds = super.validate(ctx, credentials);
         validatedCreds.ifPresent(creds -> {
             CommonProfile profile = (CommonProfile) creds.getUserProfile();
+            if (profile == null) {
+                return;
+            }
             profile.setRoles(userService.getUserRoles(profile.getUsername()));
             creds.setUserProfile(profile);
             userService.updateLoginRecord(profile.getUsername());

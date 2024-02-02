@@ -157,7 +157,12 @@ public class SpringSecurityConfig {
     @Bean
     @Profile("!no-auth")
     public WebSecurityCustomizer webSecurityCustomizer() {
-        return (web) -> web.httpFirewall(allowUrlEncodedSlashHttpFirewall());
+        return (web) -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
+                        new AntPathRequestMatcher("/entities/**/*"),
+                        new AntPathRequestMatcher("/favicon.ico"),
+                        new AntPathRequestMatcher("/assets/**/*.png"),
+                        new AntPathRequestMatcher("/static/**/*"),
+                        new AntPathRequestMatcher("/**/*.css")).and().httpFirewall(allowUrlEncodedSlashHttpFirewall());
     }
 
     private HttpFirewall allowUrlEncodedSlashHttpFirewall() {
