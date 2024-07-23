@@ -69,7 +69,6 @@ public class ShibUIConfiguration {
 
     private RestTemplate restTemplate;
 
-    @Profile("very-dangerous")
     @Bean
     public RestTemplate dangerousRestTemplate() throws NoSuchAlgorithmException, KeyManagementException, KeyStoreException {
         HttpsURLConnection.setDefaultHostnameVerifier(new HostnameVerifier() {
