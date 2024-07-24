@@ -37,7 +37,7 @@ export default defineConfig(({mode}) => {
   };
 
   return ({
-    base: `${context}/`,
+    base: `${context ? context : "."}/`,
     server:{
       port,
       proxy
