@@ -92,8 +92,9 @@ public class Pac4jSpringSecurityConfig {
         // add correct auth filter
         switch (pac4jConfigurationProperties.getTypeOfAuth()) {
         case "SAML2":
-            ShibuiCallbackFilter callbackFilter = new ShibuiCallbackFilter(this.config);
-            http.securityMatcher("/callback*").addFilterBefore(callbackFilter, BasicAuthenticationFilter.class);
+            String callbackSuffix = pac4jConfigurationProperties.getCallbackSuffix();
+            ShibuiCallbackFilter callbackFilter = new ShibuiCallbackFilter(this.config, callbackSuffix);
+            http.securityMatcher(callbackSuffix +"*").addFilterBefore(callbackFilter, BasicAuthenticationFilter.class);
             break;
         case "HEADER":
             final SecurityFilter securityFilterForHeader = new SecurityFilter(this.config, PAC4J_CLIENT_NAME);

@@ -17,6 +17,7 @@ public class Pac4jConfigurationProperties {
     
     final static String DEFAULT_AUTH_HEADER = "REMOTE_USER";
     private String authenticationHeader = DEFAULT_AUTH_HEADER;
+    private String callbackSuffix = "/callback";
     private String callbackUrl;
     private boolean forceServiceProviderMetadataGeneration = false;
     private String identityProviderMetadataPath = "/tmp/idp-metadata.xml";
@@ -32,7 +33,7 @@ public class Pac4jConfigurationProperties {
     private String postLogoutURL;
 
     private boolean wantAssertionsSigned = true;
-    
+
     @Getter
     @Setter
     public static class SimpleProfileMapping {
