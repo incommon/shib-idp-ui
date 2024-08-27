@@ -55,6 +55,23 @@ public class ShibuiCallbackFilter extends AbstractConfigFilter {
         setConfig(config);
     }
 
+    public ShibuiCallbackFilter(Config config, String callbackSuffix) {
+        // Added this because we were seeing odd behavior where the favicon request was getting in the mix and the return to the
+        // dashboard url was getting lost.
+        config.setCallbackLogicIfUndefined(new DefaultCallbackLogic() {
+            @Override
+            protected HttpAction redirectToOriginallyRequestedUrl(CallContext ctx, String defaultUrl) {
+                HttpAction action = super.redirectToOriginallyRequestedUrl(ctx, defaultUrl);
+                if (action instanceof SeeOtherAction && ((SeeOtherAction) action).getLocation().contains("favicon")) {
+                    return new FoundAction(defaultUrl);
+                }
+                return action;
+            }
+        });
+        setConfig(config);
+        suffix = callbackSuffix;
+    }
+
     @Override
     public void init(final FilterConfig filterConfig) throws ServletException {
         super.init(filterConfig);
