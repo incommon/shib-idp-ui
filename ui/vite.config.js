@@ -37,7 +37,8 @@ export default defineConfig(({mode}) => {
   };
 
   return ({
-    base: `${context ? context : "."}/`,
+    // base: `${context ? context : "."}/`, Use this when deploying to a subdirectory in local development
+    base: `./`,
     server:{
       port,
       proxy
