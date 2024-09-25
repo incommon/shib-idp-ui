@@ -5,7 +5,7 @@ export const AttributeBundleDefinition = {
     label: 'Metadata Attribute Bundle',
     type: '@MetadataAttributeBundle',
     steps: [],
-    schema: `${BASE_PATH}assets/schema/attribute/bundle.schema.json`,
+    schema: `${BASE_PATH}api/custom/entity/bundles/bundle_schema`,
     uiSchema: {
         attributes: {
             'ui:widget': 'AttributeReleaseWidget'
