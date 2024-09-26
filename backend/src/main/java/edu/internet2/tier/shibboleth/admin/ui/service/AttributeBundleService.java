@@ -40,7 +40,7 @@ public class AttributeBundleService {
         }
         AttributeBundle bundleToUpdate = dbBundle.get();
         bundleToUpdate.setName(bundle.getName());
-        bundleToUpdate.setAttributes(bundle.getAttributes());
+        bundleToUpdate.setAttributeNames(bundle.getAttributeNames());
         return attributeBundleRepository.save(bundleToUpdate);
     }
 

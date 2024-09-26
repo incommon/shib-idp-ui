@@ -15,7 +15,7 @@ import java.util.UUID;
 public class AttributeBundle {
     @Column(name="attribute_names", nullable = false)
     @ElementCollection
-    Set<String> attributes = new HashSet<>();
+    Set<String> attributeNames = new HashSet<>();
 
     @Column(name = "name", nullable = true)
     String name;

@@ -85,10 +85,10 @@ public class MigrationTasksContextLoadedListener implements ApplicationListener<
         attributeBundleRepository.findAll().forEach(attrBundleEntry -> {
             try {
                 Set<String> names = new HashSet<String>();
-                attrBundleEntry.getAttributes().forEach(value -> {
+                attrBundleEntry.getAttributeNames().forEach(value -> {
                     names.add(BundleableAttributeType.values()[Integer.parseInt(value)].label());
                 });
-                attrBundleEntry.setAttributes(names);
+                attrBundleEntry.setAttributeNames(names);
                 attributeBundleRepository.save(attrBundleEntry);
             }
             catch (NumberFormatException ignore) {

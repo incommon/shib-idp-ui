@@ -18,7 +18,7 @@ export function MetadataAttributeBundles() {
         <AttributeBundleApi>
             {(load, find, create, update, remove, loading) =>
                 <AttributeBundleList load={load}>
-                    {(bundles, reload) => 
+                    {(bundles, reload) =>
                     <div className="container-fluid p-3">
                         <section className="section">
                             <div className="section-body border border-top-0 border-primary">
@@ -49,7 +49,7 @@ export function MetadataAttributeBundles() {
                                                     {bundles.map((bundle, i) =>
                                                         <tr key={i}>
                                                             <td>{ bundle.name }</td>
-                                                            <td><TruncateText text={ bundle?.attributes?.join(', ') } /></td>
+                                                            <td><TruncateText text={ bundle?.attributeNames?.join(', ') } /></td>
                                                             <td className="text-end">
                                                                 <Link to={`../bundles/${bundle.resourceId}/edit`} className="btn btn-link text-primary">
                                                                     <FontAwesomeIcon icon={faEdit} size="lg" />
@@ -71,7 +71,7 @@ export function MetadataAttributeBundles() {
                                         </div>
                                     </div>
                             </div>
-                                
+
                         </section>
                     </div>
                     }

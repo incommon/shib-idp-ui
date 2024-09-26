@@ -93,7 +93,7 @@ public class AttributeBundleController {
         itemsMap.put("type", "string");
         itemsMap.put("enum", getAttributeNames());
         attributesMap.put("items", itemsMap);
-        props.put("attributes", attributesMap);
+        props.put("attributeNames", attributesMap);
         result.put("properties", props);
         return ResponseEntity.ok(result);
     }

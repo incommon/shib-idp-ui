@@ -7,7 +7,7 @@ export const AttributeBundleDefinition = {
     steps: [],
     schema: `${BASE_PATH}api/custom/entity/bundles/bundle_schema`,
     uiSchema: {
-        attributes: {
+        attributeNames: {
             'ui:widget': 'AttributeReleaseWidget'
         }
     },
