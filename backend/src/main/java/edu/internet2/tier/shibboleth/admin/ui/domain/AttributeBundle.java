@@ -13,9 +13,9 @@ import java.util.UUID;
 @Entity(name = "attribute_bundle_definition")
 @Data
 public class AttributeBundle {
-    @Column(nullable = false)
+    @Column(name="attribute_names", nullable = false)
     @ElementCollection
-    Set<BundleableAttributeType> attributes = new HashSet<>();
+    Set<String> attributeNames = new HashSet<>();
 
     @Column(name = "name", nullable = true)
     String name;

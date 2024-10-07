@@ -25,7 +25,7 @@ class JsonSchemaBuilderService {
         List<Object> result = new ArrayList<>()
         List<String> resultNames = new ArrayList<>()
         attributeBundleService.findAll().forEach({ bundle ->
-            result.add(bundle.getAttributes())
+            result.add(bundle.getAttributeNames())
             resultNames.add(bundle.getName())
         })
 
