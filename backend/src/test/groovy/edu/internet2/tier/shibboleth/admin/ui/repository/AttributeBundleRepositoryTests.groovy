@@ -27,7 +27,7 @@ class AttributeBundleRepositoryTests extends Specification {
               {
 	            "name": "bundleName",
 	            "resourceId": "randomIDVal",
-	            "attributes": ["eduPersonPrincipalName", "surname", "givenName"]
+	            "attributeNames": ["eduPersonPrincipalName", "surname", "givenName"]
               }                
         """
 
