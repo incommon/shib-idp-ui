@@ -1,6 +1,9 @@
 package edu.internet2.tier.shibboleth.admin.ui.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import edu.internet2.tier.shibboleth.admin.ui.AbstractBaseDataJpaTest
+import edu.internet2.tier.shibboleth.admin.ui.configuration.CustomPropertiesConfiguration
+import edu.internet2.tier.shibboleth.admin.ui.configuration.SearchConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.configuration.ShibUIConfiguration
 import edu.internet2.tier.shibboleth.admin.ui.domain.AttributeBundle
 import edu.internet2.tier.shibboleth.admin.ui.exception.ObjectIdExistsException
@@ -13,6 +16,7 @@ import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
@@ -29,11 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-@DataJpaTest(properties = ["spring.jackson.mapper.accept-case-insensitive-enums=true"])
-@EnableJpaRepositories(basePackages = ["edu.internet2.tier.shibboleth.admin.ui"])
-@EntityScan("edu.internet2.tier.shibboleth.admin.ui")
-@ContextConfiguration(classes = [ShibUIConfiguration, ABCTConfig])
-class AttributeBundleControllerTests extends Specification {
+@Import([ShibUIConfiguration.class, ABCTConfig.class])
+class AttributeBundleControllerTests extends AbstractBaseDataJpaTest {
     @Autowired
     AttributeBundleController controller
 
@@ -67,7 +68,7 @@ class AttributeBundleControllerTests extends Specification {
               {
 	            "name": "bundleName",
 	            "resourceId": "randomIDVal",
-	            "attributes": ["eduPersonPrincipalName", "surname", "givenName"]
+	            "attributeNames": ["eduPersonPrincipalName", "surname", "givenName"]
               }                
         """
 
@@ -80,7 +81,7 @@ class AttributeBundleControllerTests extends Specification {
                 .andExpect(content().contentType(APPLICATION_JSON))
                 .andExpect(jsonPath("\$.[0].name").value("bundleName"))
                 .andExpect(jsonPath("\$.[0].resourceId").value("randomIDVal"))
-                .andExpect(jsonPath("\$.[0].attributes", containsInAnyOrder("eduPersonPrincipalName", "surname", "givenName")))
+                .andExpect(jsonPath("\$.[0].attributeNames", containsInAnyOrder("eduPersonPrincipalName", "surname", "givenName")))
     }
 
     def "CREATE checks" () {
@@ -92,7 +93,7 @@ class AttributeBundleControllerTests extends Specification {
               {
 	            "name": "bundleName",
 	            "resourceId": "randomIDVal",
-	            "attributes": ["eduPersonPrincipalName", "surname", "givenName"]
+	            "attributeNames": ["eduPersonPrincipalName", "surname", "givenName"]
               }                
         """
         AttributeBundle bundle = objectMapper.readValue(json, AttributeBundle.class)
@@ -111,7 +112,7 @@ class AttributeBundleControllerTests extends Specification {
               {
 	            "name": "bundle2",
 	            "resourceId": "differentResourceId",
-	            "attributes": ["eduPersonPrincipalName", "surname", "givenName"]
+	            "attributeNames": ["eduPersonPrincipalName", "surname", "givenName"]
               }                
         """
 
@@ -121,7 +122,7 @@ class AttributeBundleControllerTests extends Specification {
                    .andExpect(content().contentType(APPLICATION_JSON))
                    .andExpect(jsonPath("\$.name").value("bundle2"))
                    .andExpect(jsonPath("\$.resourceId").value("differentResourceId"))
-                   .andExpect(jsonPath("\$.attributes", containsInAnyOrder("eduPersonPrincipalName", "surname", "givenName")))
+                   .andExpect(jsonPath("\$.attributeNames", containsInAnyOrder("eduPersonPrincipalName", "surname", "givenName")))
     }
 
     def "test delete" () {
@@ -133,7 +134,7 @@ class AttributeBundleControllerTests extends Specification {
               {
 	            "name": "bundleName",
 	            "resourceId": "randomIDVal",
-	            "attributes": ["eduPersonPrincipalName", "surname", "givenName"]
+	            "attributeNames": ["eduPersonPrincipalName", "surname", "givenName"]
               }                
         """
         AttributeBundle bundle = objectMapper.readValue(json, AttributeBundle.class)
@@ -167,7 +168,7 @@ class AttributeBundleControllerTests extends Specification {
               {
 	            "name": "bundleName",
 	            "resourceId": "randomIDVal",
-	            "attributes": ["eduPersonPrincipalName", "surname", "givenName"]
+	            "attributeNames": ["eduPersonPrincipalName", "surname", "givenName"]
               }                
         """
         AttributeBundle bundle = objectMapper.readValue(json, AttributeBundle.class)
@@ -187,7 +188,7 @@ class AttributeBundleControllerTests extends Specification {
               {
 	            "name": "bundle2",
 	            "resourceId": "randomIDVal",
-	            "attributes": ["eduPersonUniqueId", "employeeNumber", "givenName"]
+	            "attributeNames": ["eduPersonUniqueId", "employeeNumber", "givenName"]
               }                
         """
 
@@ -198,7 +199,7 @@ class AttributeBundleControllerTests extends Specification {
                 .andExpect(content().contentType(APPLICATION_JSON))
                 .andExpect(jsonPath("\$.name").value("bundle2"))
                 .andExpect(jsonPath("\$.resourceId").value("randomIDVal"))
-                .andExpect(jsonPath("\$.attributes", containsInAnyOrder("eduPersonUniqueId", "employeeNumber", "givenName")))
+                .andExpect(jsonPath("\$.attributeNames", containsInAnyOrder("eduPersonUniqueId", "employeeNumber", "givenName")))
     }
 
     // can go away with merge to develop and this extends the base test class
@@ -219,6 +220,11 @@ class AttributeBundleControllerTests extends Specification {
                 it
             }
         }
+//
+//        @Bean
+//        public CustomPropertiesConfiguration customPropertiesConfiguration() {
+//            return new CustomPropertiesConfiguration();
+//        }
 
     }
 }
