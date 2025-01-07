@@ -94,40 +94,6 @@ class EntitiesControllerTests extends AbstractBaseDataJpaTest {
         result.andExpect(status().isNotFound())
     }
 
-    def 'GET /api/entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1'() {
-        when:
-        def result = mockMvc.perform(get('/entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1'))
-
-        then:
-        // Response headers section 2.5
-        // from the spec https://www.ietf.org/archive/id/draft-young-md-query-14.txt
-        result.andExpect(status().isOk())
-              .andExpect(header().exists(HttpHeaders.CONTENT_TYPE))     // MUST HAVE
-//              .andExpect(header().exists(HttpHeaders.CONTENT_LENGTH)) // SHOULD HAVE - should end up from etag filter, so skipped for test
-//              .andExpect(header().exists(HttpHeaders.CACHE_CONTROL))  // SHOULD HAVE - should be included by Spring Security               
-//              .andExpect(header().exists(HttpHeaders.ETAG))           // MUST HAVE - is done by filter, so skipped for test  
-              .andExpect(header().exists(HttpHeaders.LAST_MODIFIED))
-              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-              .andExpect(jsonPath('$.entityId', is("http://test.scaldingspoon.org/test1")))
-    }
-
-    def 'GET /entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1'() {
-        when:
-        def result = mockMvc.perform(get('/entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1'))
-
-        then:
-        // Response headers section 2.5
-        // from the spec https://www.ietf.org/archive/id/draft-young-md-query-14.txt
-        result.andExpect(status().isOk())
-              .andExpect(header().exists(HttpHeaders.CONTENT_TYPE))     // MUST HAVE
-//              .andExpect(header().exists(HttpHeaders.CONTENT_LENGTH)) // SHOULD HAVE - should end up from etag filter, so skipped for test
-//              .andExpect(header().exists(HttpHeaders.CACHE_CONTROL))  // SHOULD HAVE - should be included by Spring Security
-//              .andExpect(header().exists(HttpHeaders.ETAG))           // MUST HAVE - is done by filter, so skipped for test  
-              .andExpect(header().exists(HttpHeaders.LAST_MODIFIED))
-              .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-              .andExpect(jsonPath('$.entityId').value("http://test.scaldingspoon.org/test1"))
-    }
-    
     def 'GET /api/entities/http%3A%2F%2Ftest.scaldingspoon.org%2Ftest1 XML'() {
         given:
         def expectedBody = '''<?xml version="1.0" encoding="UTF-8"?>

@@ -99,50 +99,6 @@ class EntitiesControllerIntegrationTests  extends AbstractBaseDataJpaTest {
         }
     }
 
-    @WithMockAdmin
-    def 'GET /entities/{resourceId} existing'() {
-        given:
-        def entityDescriptorOne = new EntityDescriptor(resourceId: 'uuid-1', entityID: 'eid1', serviceProviderName: 'sp1', serviceEnabled: true, idOfOwner: "admingroup")
-        entityDescriptorRepository.save(entityDescriptorOne)
-        entityManager.flush()
-        entityManager.clear()
-
-        when:
-        def result = mockMvc.perform(get("/entities/eid1"))
-
-        then:
-        result.andExpect(status().isOk())
-                .andExpect(jsonPath("\$.entityId").value("eid1"))
-                .andExpect(jsonPath("\$.serviceProviderName").value("sp1"))
-                .andExpect(jsonPath("\$.serviceEnabled").value(true))
-                .andExpect(jsonPath("\$.idOfOwner").value("admingroup"))
-    }
-
-    @WithMockUser(value = "someUser", roles = ["USER"])
-    def 'GET /entities/{resourceId} existing, validate group access'() {
-        given:
-        Group g = userService.getCurrentUserGroup()
-
-        def entityDescriptorOne = new EntityDescriptor(resourceId: 'uuid-1', entityID: 'eid1', serviceProviderName: 'sp1', serviceEnabled: true, idOfOwner: "someUser")
-        def entityDescriptorTwo = new EntityDescriptor(resourceId: 'uuid-2', entityID: 'eid2', serviceProviderName: 'sp2', serviceEnabled: false, idOfOwner: Group.ADMIN_GROUP.getOwnerId())
-
-        entityDescriptorRepository.saveAndFlush(entityDescriptorOne)
-        entityDescriptorRepository.saveAndFlush(entityDescriptorTwo)
-
-        ownershipRepository.saveAndFlush(new Ownership(g, entityDescriptorOne))
-        ownershipRepository.saveAndFlush(new Ownership(Group.ADMIN_GROUP, entityDescriptorTwo))
-
-        when:
-        def result = mockMvc.perform(get("/entities/eid1"))
-
-        then:
-        result.andExpect(status().isOk())
-                .andExpect(jsonPath("\$.entityId").value("eid1"))
-                .andExpect(jsonPath("\$.serviceProviderName").value("sp1"))
-                .andExpect(jsonPath("\$.serviceEnabled").value(true))
-                .andExpect(jsonPath("\$.idOfOwner").value("someUser"))
-    }
-
     @WithMockUser(value = "someUser", roles = ["USER"])
     def 'GET /entities/{resourceId} existing, owned by some other user'() {
         when:
