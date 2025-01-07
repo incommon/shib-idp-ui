@@ -71,7 +71,9 @@ public class Pac4jSpringSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests().requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
-                                                     new AntPathRequestMatcher("/entities/**/*"),
+                                                     new AntPathRequestMatcher("/entities*"),
+                                                     new AntPathRequestMatcher("/entities/*"),
+                                                     new AntPathRequestMatcher("/entities/**"),
                                                      new AntPathRequestMatcher("/favicon.ico"),
                                                      new AntPathRequestMatcher("/assets/**/*.png"),
                                                      new AntPathRequestMatcher("/static/**/*"),
@@ -127,7 +129,9 @@ public class Pac4jSpringSecurityConfig {
         firewall.setAllowSemicolon(true);
 
         return (web) -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
-                                                       new AntPathRequestMatcher("/entities/**/*"),
+                                                       new AntPathRequestMatcher("/entities*"),
+                                                       new AntPathRequestMatcher("/entities/*"),
+                                                       new AntPathRequestMatcher("/entities/**"),
                                                        new AntPathRequestMatcher("/favicon.ico"),
                                                        new AntPathRequestMatcher("/assets/**/*.png"),
                                                        new AntPathRequestMatcher("/static/**/*"),
