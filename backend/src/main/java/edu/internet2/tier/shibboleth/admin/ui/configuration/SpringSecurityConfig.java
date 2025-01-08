@@ -191,7 +191,9 @@ public class SpringSecurityConfig {
     }
 
     private HttpFirewall defaultFirewall() {
-        return new DefaultHttpFirewall();
+        DefaultHttpFirewall defaultFirewall = new DefaultHttpFirewall();
+        defaultFirewall.setAllowUrlEncodedSlash(true);
+        return defaultFirewall;
     }
 
     class SimpleAuthenticationProvider implements AuthenticationProvider {
