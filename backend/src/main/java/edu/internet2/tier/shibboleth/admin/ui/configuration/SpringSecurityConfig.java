@@ -112,7 +112,8 @@ public class SpringSecurityConfig {
             .authorizeHttpRequests()
             .requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
                              new AntPathRequestMatcher("/entities*"),
-                             new AntPathRequestMatcher("/entities/**/*"),
+                             new AntPathRequestMatcher("/entities/*"),
+                             new AntPathRequestMatcher("/entities/**"),
                              new AntPathRequestMatcher("/actuator/**"),
                              new AntPathRequestMatcher("/api/beacon/send")).permitAll()
             .anyRequest().hasAnyRole(acceptedAuthenticationRoles)
@@ -158,7 +159,9 @@ public class SpringSecurityConfig {
     @Profile("!no-auth")
     public WebSecurityCustomizer webSecurityCustomizer() {
         return (web) -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/unsecured/**/*"),
-                        new AntPathRequestMatcher("/entities/**/*"),
+                        new AntPathRequestMatcher("/entities*"),
+                        new AntPathRequestMatcher("/entities/*"),
+                        new AntPathRequestMatcher("/entities/**"),
                         new AntPathRequestMatcher("/favicon.ico"),
                         new AntPathRequestMatcher("/assets/**/*.png"),
                         new AntPathRequestMatcher("/static/**/*"),
@@ -188,7 +191,9 @@ public class SpringSecurityConfig {
     }
 
     private HttpFirewall defaultFirewall() {
-        return new DefaultHttpFirewall();
+        DefaultHttpFirewall defaultFirewall = new DefaultHttpFirewall();
+        defaultFirewall.setAllowUrlEncodedSlash(true);
+        return defaultFirewall;
     }
 
     class SimpleAuthenticationProvider implements AuthenticationProvider {
