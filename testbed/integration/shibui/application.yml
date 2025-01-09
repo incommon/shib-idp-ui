@@ -18,6 +18,7 @@ shibui:
   metadata-dir: /var/shibboleth/dynamic_metadata
   metadataProviders:
     target: file:/var/shibboleth/dynamic_config/metadata-providers.xml
+  shib-idp-server: https://idp.unicon.local/idp
   overrides:
     # Default overrides
     - name: signAssertion

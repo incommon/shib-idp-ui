@@ -16,7 +16,8 @@ shibui:
     serviceProviderMetadataPath: "/conf/sp-metadata.xml"
     identityProviderMetadataPath: "/conf/idp-metadata.xml"
     forceServiceProviderMetadataGeneration: true
-    callbackUrl: "https://shibui.unicon.local/callback"
+    callbackUrl: "https://shibui.unicon.local/c"
+    callbackSuffix: "/c"
     maximumAuthenticationLifetime: 3600000
     postLogoutURL: "https://idp.unicon.local/idp/profile/Logout"
     simpleProfileMapping:

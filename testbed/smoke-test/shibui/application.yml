@@ -7,16 +7,18 @@ shibui:
     target: file:/var/shibboleth/dynamic_config/metadata-providers.xml
   user-bootstrap-resource: file:/conf/users.csv
   roles: ROLE_ADMIN,ROLE_NONE,ROLE_USER,ROLE_ENABLE,ROLE_PONY
+  shib-idp-server: https://idp.unicon.local/idp
   pac4j-enabled: true
   pac4j:
     keystorePath: "/conf/samlKeystore.jks"
-    keystorePassword: "changeit"
-    privateKeyPassword: "changeit"
+    keystorePassword: "password"
+    privateKeyPassword: "password"
     serviceProviderEntityId: "https://unicon.net/test/shibui"
     serviceProviderMetadataPath: "/conf/sp-metadata.xml"
     identityProviderMetadataPath: "/conf/idp-metadata.xml"
     forceServiceProviderMetadataGeneration: true
     callbackUrl: "https://shibui.unicon.local/callback"
+    postLogoutURL: "https://idp.unicon.local/idp/profile/Logout"
     maximumAuthenticationLifetime: 3600000
     simpleProfileMapping:
       username: urn:oid:0.9.2342.19200300.100.1.1
