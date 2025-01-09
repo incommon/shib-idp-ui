@@ -49,7 +49,7 @@ public class EntitiesController {
     @Autowired
     private EntityDescriptorRepository entityDescriptorRepository;
 
-    @RequestMapping(value = "/entities", produces = "application/xml")
+    @RequestMapping(value = {"/entities", "/entities/"}, produces = {"application/xml", "application/xml"})
     @Operation(description = "Endpoint based on the MDQ spec to return all entity's information. see: https://spaces.at.internet2.edu/display/MDQ/Metadata+Query+Protocol",
                summary = "Return all the entities from the entity's id", method = "GET")
     @Transactional(readOnly = true)
@@ -72,28 +72,13 @@ public class EntitiesController {
         return new ResponseEntity<>("<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + xmlDeclarationClean, new HttpHeaders(), HttpStatus.OK);
     }
 
-    @RequestMapping(value = "/entities/{entityId:.*}")
-    @Operation(description = "Endpoint based on the MDQ spec to return a single entity's information. see: https://spaces.at.internet2.edu/display/MDQ/Metadata+Query+Protocol",
-               summary = "Return a single entity from the entity's id", method = "GET")
-    @Transactional(readOnly = true)
-    public ResponseEntity<?> getOne(final @PathVariable String entityId, HttpServletRequest request) throws UnsupportedEncodingException, ResolverException {
-        EntityDescriptor entityDescriptor = this.getEntityDescriptor(entityId);
-        if (entityDescriptor == null) {
-            return ResponseEntity.notFound().build();
-        }
-        EntityDescriptorRepresentation entityDescriptorRepresentation = entityDescriptorService.createRepresentationFromDescriptor(entityDescriptor);
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Last-Modified", formatModifiedDate(entityDescriptorRepresentation));
-        return new ResponseEntity<>(entityDescriptorRepresentation, headers, HttpStatus.OK);
-    }
-
     private String formatModifiedDate(EntityDescriptorRepresentation entityDescriptorRepresentation) {
         Instant instant = entityDescriptorRepresentation.getModifiedDateAsDate().toInstant(ZoneOffset.UTC);
         Date date = Date.from(instant);     
         return DateUtils.formatDate(date, DateUtils.PATTERN_RFC1123);
     }
 
-    @RequestMapping(value = "/entities/{entityId:.*}", produces = "application/xml")
+    @RequestMapping(value = {"/entities/{entityId:.*}", "/entities/{entityId:.*}/"}, produces = {"application/xml", "application/xml"})
     @Operation(description = "Endpoint based on the MDQ spec to return a single entity's information. see: https://spaces.at.internet2.edu/display/MDQ/Metadata+Query+Protocol",
                summary = "Return a single entity from the entity's id", method = "GET")
     @Transactional(readOnly = true)
