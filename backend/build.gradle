@@ -226,7 +226,7 @@ dependencies {
     //JSON schema generator
     implementation 'javax.validation:validation-api:2.0.1.Final'
     //JSON schema validator
-    implementation 'org.sharegov:mjson:1.4.1'
+    implementation 'org.sharegov:mjson:1.4.2'
 
     // CSV file support
     implementation "com.opencsv:opencsv:${project.'opencsvVersion'}", {
