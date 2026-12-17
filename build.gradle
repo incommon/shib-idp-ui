@@ -1,7 +1,7 @@
 plugins {
     id 'base'
     id 'net.researchgate.release' version '3.0.0'
-    id 'com.github.breadmoirai.github-release' version '2.2.9'
+    id 'com.github.breadmoirai.github-release' version '2.5.2'
 }
 
 subprojects {
