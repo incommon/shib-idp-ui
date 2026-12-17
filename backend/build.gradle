@@ -295,7 +295,7 @@ dependencies {
 
     // These JAXB things needed for the selenese runner
     integrationTestImplementation 'javax.xml.bind:jaxb-api:2.3.1'
-    integrationTestImplementation 'com.sun.xml.bind:jaxb-core:2.3.0.1'
+    integrationTestImplementation 'com.sun.xml.bind:jaxb-core:4.0.10'
     integrationTestImplementation 'com.sun.xml.bind:jaxb-impl:2.3.1'
     integrationTestImplementation 'org.javassist:javassist:3.25.0-GA'
     integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:2.3.1'
