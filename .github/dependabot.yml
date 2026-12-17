@@ -1,0 +1,41 @@
+# Dependabot configuration. Declares what to watch; inert until enabled in
+# Settings -> Code security. Read from the default branch (master).
+#
+# Note: many library versions are centralized in gradle.properties; Dependabot's
+# gradle support updates versions declared in build.gradle files best, so some
+# bumps may still be manual. github-actions and the root/backend gradle manifests
+# are the high-value watches.
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "actions"
+
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "gradle"
+
+  - package-ecosystem: "gradle"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "gradle"

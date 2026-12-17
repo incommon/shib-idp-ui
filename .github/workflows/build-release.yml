@@ -1,0 +1,124 @@
+name: Build and release
+
+# GitHub Actions replacement for the Jenkinsfile (`./gradlew clean build` + JUnit/
+# JaCoCo), PLUS publishing the Spring Boot WAR as a GitHub Release asset -- the
+# artifact other projects (e.g. incommon/shib-ui-container) download.
+#
+# The WAR is the backend `bootWar` output: backend/build/libs/shibui-<version>.war
+# (version from gradle.properties). JDK 17; Gradle via the wrapper (7.6); Node is
+# downloaded by the gradle node plugin (download=true), so no setup-node is needed.
+#
+# The old Gradle release flow (`githubRelease` to GHES via i2.github.*, and
+# `dockerTagsPush` which built the upstream unicon/shibui image) is replaced:
+#   - releases are published here with `gh release` against this GHEC repo (no GHES
+#     API token needed -- the built-in GITHUB_TOKEN is used);
+#   - the upstream unicon/shibui image is intentionally dropped (not ours to push).
+#
+# Triggers:
+#   push to master              -> build + test (CI); no release
+#   push tag v*                 -> build + publish a Release with the WAR (future releases)
+#   workflow_dispatch(ref,publish) -> build any ref; if publish=true, cut a Release
+#                                     with the WAR. Used to backfill existing tags
+#                                     (e.g. ref=v2.0.6, publish=true) since those tags
+#                                     predate this workflow.
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or branch to build (blank = default branch). For a release backfill use the tag, e.g. v2.0.6'
+        required: false
+        default: ''
+      publish:
+        description: 'Publish a GitHub Release with the built WAR'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # create/update releases + upload assets
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Gradle build + (optional) release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout ${{ github.event.inputs.ref || github.ref_name }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build (gradlew clean build)
+        # Mirrors the Jenkins Build stage. The gradle node plugin downloads Node
+        # (16.14.2) itself. --no-daemon is friendlier on ephemeral runners.
+        run: ./gradlew --no-daemon clean build
+
+      - name: Locate the WAR
+        id: war
+        run: |
+          VERSION="$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
+          WAR="backend/build/libs/shibui-${VERSION}.war"
+          if [ ! -f "$WAR" ]; then
+            echo "Expected WAR not found at $WAR; contents of backend/build/libs:"
+            ls -l backend/build/libs || true
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "war=$WAR" >> "$GITHUB_OUTPUT"
+          echo "Built $WAR"
+
+      - name: Upload WAR as a build artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shibui-${{ steps.war.outputs.version }}-war
+          path: ${{ steps.war.outputs.war }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish test results to the run summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "## Build summary"
+            echo "- WAR: \`${{ steps.war.outputs.war }}\`"
+            echo "- JUnit XML: \`backend/build/test-results/\` (uploaded by Gradle)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Publish a GitHub Release with the WAR on a tag push, or on a manual dispatch
+      # with publish=true. For a dispatch backfill the tag is the input ref.
+      - name: Publish GitHub Release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'true') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAR: ${{ steps.war.outputs.war }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.ref }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if [ -z "$TAG" ] || [ "$TAG" = "master" ]; then
+            echo "Refusing to release ref '$TAG' -- dispatch with a version tag (e.g. v2.0.6)."
+            exit 1
+          fi
+          echo "Releasing $TAG with $WAR"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$WAR" --clobber
+          else
+            gh release create "$TAG" "$WAR" --title "$TAG" --notes "Automated build of \`$TAG\` (WAR attached)."
+          fi
+          echo "### Released \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Asset: \`$(basename "$WAR")\`" >> "$GITHUB_STEP_SUMMARY"
