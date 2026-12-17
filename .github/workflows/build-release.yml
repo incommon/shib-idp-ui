@@ -81,16 +81,24 @@ jobs:
             ls -l backend/build/libs || true
             exit 1
           fi
+          # Checksum next to the WAR, with a BARE filename inside the file so a
+          # consumer that downloads the WAR + this file side by side can run
+          # `sha256sum -c shibui-<ver>.war.sha256sum` and have it resolve.
+          ( cd "$(dirname "$WAR")" && sha256sum "$(basename "$WAR")" > "$(basename "$WAR").sha256sum" )
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "war=$WAR" >> "$GITHUB_OUTPUT"
+          echo "sha256=${WAR}.sha256sum" >> "$GITHUB_OUTPUT"
           echo "Built $WAR"
+          cat "${WAR}.sha256sum"
 
       - name: Upload WAR as a build artifact
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: shibui-${{ steps.war.outputs.version }}-war
-          path: ${{ steps.war.outputs.war }}
+          path: |
+            ${{ steps.war.outputs.war }}
+            ${{ steps.war.outputs.sha256 }}
           if-no-files-found: error
           retention-days: 30
 
@@ -110,6 +118,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WAR: ${{ steps.war.outputs.war }}
+          SHA: ${{ steps.war.outputs.sha256 }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="${{ github.event.inputs.ref }}"
@@ -122,9 +131,9 @@ jobs:
           fi
           echo "Releasing $TAG with $WAR"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$WAR" --clobber
+            gh release upload "$TAG" "$WAR" "$SHA" --clobber
           else
-            gh release create "$TAG" "$WAR" --title "$TAG" --notes "Automated build of \`$TAG\` (WAR attached)."
+            gh release create "$TAG" "$WAR" "$SHA" --title "$TAG" --notes "Automated build of \`$TAG\` (WAR + sha256sum attached)."
           fi
           echo "### Released \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "Asset: \`$(basename "$WAR")\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Assets: \`$(basename "$WAR")\`, \`$(basename "$SHA")\`" >> "$GITHUB_STEP_SUMMARY"
