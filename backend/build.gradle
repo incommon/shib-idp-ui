@@ -269,7 +269,7 @@ dependencies {
     testRuntime 'cglib:cglib-nodep:3.2.5'
 
     //JSON schema generator
-    testImplementation 'com.kjetland:mbknor-jackson-jsonschema_2.12:1.0.29'
+    testImplementation 'com.kjetland:mbknor-jackson-jsonschema_2.12:1.0.39'
 
     // ----------------- INTEGRATION TESTING -----------------------
     integrationTestRuntime configurations.runtime
