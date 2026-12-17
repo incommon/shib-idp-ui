@@ -93,7 +93,7 @@ jobs:
 
       - name: Upload WAR as a build artifact
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shibui-${{ steps.war.outputs.version }}-war
           path: |
