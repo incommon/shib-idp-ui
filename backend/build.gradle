@@ -291,7 +291,7 @@ dependencies {
     }
     integrationTestImplementation "com.saucelabs:sebuilder-interpreter:1.0.6"
     integrationTestImplementation "jp.vmi:selenese-runner-java:${project.'seleneseRunnerVersion'}"
-    integrationTestImplementation "org.seleniumhq.selenium:selenium-http-jdk-client:4.8.3"
+    integrationTestImplementation "org.seleniumhq.selenium:selenium-http-jdk-client:4.13.0"
 
     // These JAXB things needed for the selenese runner
     integrationTestImplementation 'javax.xml.bind:jaxb-api:2.3.1'
