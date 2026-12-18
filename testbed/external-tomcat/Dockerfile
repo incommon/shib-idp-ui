@@ -69,7 +69,7 @@ COPY usr-local-bin/ /usr/local/bin/
 
 #Enable ShibUI.
 RUN mkdir /opt/tomcat/webapps
-RUN curl -o /opt/tomcat/webapps/shibui.war -L https://github.internet2.edu/TIER/shib-idp-ui/releases/download/v$SHIBUI_VERSION/shibui-$SHIBUI_VERSION.war
+RUN curl -o /opt/tomcat/webapps/shibui.war -L https://github.com/incommon/shib-idp-ui/releases/download/v$SHIBUI_VERSION/shibui-$SHIBUI_VERSION.war
 RUN mkdir -p /opt/shibboleth-idp/metadata/dynamic \
  && mkdir -p /opt/shibboleth-idp/conf/dynamic \
  && mkdir -p /opt/shibui
