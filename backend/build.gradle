@@ -156,7 +156,7 @@ dependencies {
     //Pacj4 sub-project
     runtimeOnly project(':pac4j-module')
     // runtime libraries for later java versions
-    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.1'  // com.sun.xml.bind package
+    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:4.0.10'  // com.sun.xml.bind package
 
     // opensaml deps
     ['opensaml-saml-api', 'opensaml-saml-impl', 'opensaml-xmlsec-api', 'opensaml-xmlsec-impl'].each {
@@ -298,8 +298,8 @@ dependencies {
     integrationTestImplementation 'com.sun.xml.bind:jaxb-core:2.3.0.1'
     integrationTestImplementation 'com.sun.xml.bind:jaxb-impl:2.3.1'
     integrationTestImplementation 'org.javassist:javassist:3.25.0-GA'
-    integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:2.3.1'
-    integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:4.0.2'
+    integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:4.0.10'
+    integrationTestImplementation 'org.glassfish.jaxb:jaxb-runtime:4.0.10'
 
     integrationTestImplementation "net.javacrumbs.shedlock:shedlock-spring:${project.'shedlockVersion'}"
     integrationTestImplementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${project.'shedlockVersion'}"
