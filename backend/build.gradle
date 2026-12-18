@@ -213,7 +213,7 @@ dependencies {
     }
 
     //For easy data mocking capabilities
-    implementation 'net.andreinc:mockneat:0.4.7'
+    implementation 'net.andreinc:mockneat:0.4.8'
 
     // For stanadlone usage/testing
     implementation "com.h2database:h2:2.1.214"
